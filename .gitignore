@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+**/node_modules/
+.sdk/
+.pnpm-store/
+artifacts/
+tmp/

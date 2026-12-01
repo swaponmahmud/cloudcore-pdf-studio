@@ -1,0 +1,15 @@
+<Project Sdk="WixToolset.Sdk/6.0.2">
+  <PropertyGroup>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <OutputType>Bundle</OutputType>
+    <SetupEdition Condition="'$(SetupEdition)' == ''">Full</SetupEdition>
+    <OutputName>CloudCore-PDF-Studio-Setup-$(ReleaseVersion)-win-x64</OutputName>
+    <OutputName Condition="'$(SetupEdition)' == 'Lite'">CloudCore-PDF-Studio-Lite-$(ReleaseVersion)-win-x64</OutputName>
+    <DefineConstants>$(DefineConstants);ReleaseVersion=$(ReleaseVersion);SetupEdition=$(SetupEdition);AppInstaller=$(AppInstaller);WebView2Installer=$(WebView2Installer)</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Bal.wixext" Version="6.0.2" />
+    <PackageReference Include="WixToolset.Util.wixext" Version="6.0.2" />
+    <PackageReference Include="WixToolset.Netfx.wixext" Version="6.0.2" Condition="'$(SetupEdition)' == 'Lite'" />
+  </ItemGroup>
+</Project>

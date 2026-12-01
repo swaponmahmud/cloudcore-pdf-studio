@@ -1,0 +1,63 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <?define StudioAppName = "CloudCore PDF Studio" ?>
+  <?define StudioPdfProgId = "CloudCoreSoft.CloudCorePdfStudio.PDF" ?>
+  <?define StudioCapabilities = "Software\CloudCoreSoft\CloudCore PDF Studio\Capabilities" ?>
+
+  <Package Name="CloudCore PDF Studio" Manufacturer="CloudCoreSoft" Version="$(var.ReleaseVersion)"
+           UpgradeCode="98C688FC-E190-47C8-9987-D9B79A1578BC" Scope="perMachine" Compressed="yes">
+    <SummaryInformation Description="CloudCore PDF Studio x64 installer" />
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of CloudCore PDF Studio is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="CloudCorePdfStudio.ico" SourceFile="../Assets/CloudCorePdfStudio.ico" />
+    <Property Id="ARPPRODUCTICON" Value="CloudCorePdfStudio.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://cloudcoresoft.com/" />
+    <Property Id="ARPHELPLINK" Value="https://cloudcoresoft.com/" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="CloudCoreSoftFolder" Name="CloudCoreSoft">
+        <Directory Id="INSTALLFOLDER" Name="CloudCore PDF Studio" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="MainFeature" Title="CloudCore PDF Studio" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="!(bindpath.App)**">
+        <Exclude Files="!(bindpath.App)CloudCorePdfStudio.exe" />
+      </Files>
+      <Component Id="ApplicationExecutable" Guid="*" Bitness="always64">
+        <File Id="StudioExecutable" Source="!(bindpath.App)CloudCorePdfStudio.exe"
+              Name="CloudCorePdfStudio.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuStudio" Directory="ProgramMenuFolder" Name="CloudCore PDF Studio"
+                    Description="Read and edit PDF documents" WorkingDirectory="INSTALLFOLDER"
+                    Icon="CloudCorePdfStudio.ico" Advertise="yes" />
+        </File>
+        <RegistryValue Root="HKLM" Key="Software\RegisteredApplications"
+                       Name="$(var.StudioAppName)" Value="$(var.StudioCapabilities)" Type="string" />
+        <RegistryValue Root="HKLM" Key="$(var.StudioCapabilities)"
+                       Name="ApplicationName" Value="$(var.StudioAppName)" Type="string" />
+        <RegistryValue Root="HKLM" Key="$(var.StudioCapabilities)"
+                       Name="ApplicationDescription" Value="Read and edit PDF documents with CloudCore PDF Studio." Type="string" />
+        <RegistryValue Root="HKLM" Key="$(var.StudioCapabilities)"
+                       Name="ApplicationIcon" Value="&quot;[#StudioExecutable]&quot;,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="$(var.StudioCapabilities)\FileAssociations"
+                       Name=".pdf" Value="$(var.StudioPdfProgId)" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\.pdf\OpenWithProgids"
+                       Name="$(var.StudioPdfProgId)" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\$(var.StudioPdfProgId)"
+                       Value="PDF Document" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\$(var.StudioPdfProgId)\DefaultIcon"
+                       Value="&quot;[#StudioExecutable]&quot;,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\$(var.StudioPdfProgId)\shell\open\command"
+                       Value="&quot;[#StudioExecutable]&quot; &quot;%1&quot;" Type="string" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

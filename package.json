@@ -1,0 +1,16 @@
+{
+  "name": "cloudcore-pdf-studio-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline web assets for the CloudCore PDF Studio desktop editor.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "vendor": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/Sync-WebAssets.ps1",
+    "verify": "node ./tools/Verify-WebAssets.mjs"
+  },
+  "dependencies": {
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438"
+  },
+  "packageManager": "pnpm@11.25.0"
+}

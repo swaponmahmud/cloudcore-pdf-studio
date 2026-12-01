@@ -1,0 +1,38 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
+     xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Bundle Id="CloudCoreSoft.CloudCorePdfStudio.Setup" Name="CloudCore PDF Studio"
+          Manufacturer="CloudCoreSoft" Version="$(var.ReleaseVersion)"
+          IconSourceFile="../../Assets/CloudCorePdfStudio.ico"
+          AboutUrl="https://cloudcoresoft.com/" HelpUrl="https://cloudcoresoft.com/" Compressed="yes">
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" LicenseUrl=""
+          LogoFile="../../Assets/CloudCorePdfStudio.png" SuppressOptionsUI="yes" ShowVersion="yes"
+          LaunchTarget="[ProgramFiles64Folder]CloudCoreSoft\CloudCore PDF Studio\CloudCorePdfStudio.exe" />
+    </BootstrapperApplication>
+
+    <!-- A machine-wide runtime lets every account use the installed application. -->
+    <util:RegistrySearch Id="FindWebView2" Root="HKLM" Bitness="always32"
+                         Key="SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+                         Value="pv" Result="value" Variable="WebView2Version" />
+    <?if $(var.SetupEdition) = Lite ?>
+    <netfx:DotNetCoreSearch Id="FindDesktopRuntime" Variable="DesktopRuntimeVersion"
+                          RuntimeType="desktop" Platform="x64" MajorVersion="10" />
+    <!-- Uninstall stays available if a shared prerequisite has been removed. -->
+    <bal:Condition Condition="WixBundleInstalled OR DesktopRuntimeVersion &gt;= v10.0.0"
+                   Message="CloudCore PDF Studio requires Microsoft .NET Desktop Runtime 10 (x64). Install the runtime separately and then run this setup again." />
+    <bal:Condition Condition="WixBundleInstalled OR WebView2Version &gt; v0.0.0.0"
+                   Message="CloudCore PDF Studio requires the machine-wide Microsoft Edge WebView2 Evergreen Runtime. Install the runtime separately and then run this setup again." />
+    <?endif?>
+    <Chain>
+      <?if $(var.SetupEdition) = Full ?>
+      <ExePackage Id="WebView2Evergreen" SourceFile="$(var.WebView2Installer)"
+                  DetectCondition="WebView2Version &gt; v0.0.0.0"
+                  InstallArguments="/silent /install" PerMachine="yes"
+                  Permanent="yes" Vital="yes" Cache="remove" />
+      <?endif?>
+      <MsiPackage Id="CloudCorePdfStudio" SourceFile="$(var.AppInstaller)" Visible="no" Vital="yes" />
+    </Chain>
+  </Bundle>
+</Wix>

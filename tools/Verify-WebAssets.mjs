@@ -1,0 +1,74 @@
+import { readFile, stat } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(fileURLToPath(new URL('..', import.meta.url)));
+const web = join(root, 'Web');
+const requiredFiles = [
+  'index.html',
+  'styles.css',
+  'app.js',
+  'reader.js',
+  'brand-icon.png',
+  'vendor/pdf.min.mjs',
+  'vendor/pdf.worker.min.mjs',
+  'vendor/pdf-lib.esm.js',
+  'vendor/cmaps/LICENSE',
+  'vendor/standard_fonts/LiberationSans-Regular.ttf',
+  'vendor/wasm/openjpeg.wasm',
+  'fonts/NotoSansBengali-Variable.ttf',
+  'fonts/OFL.txt',
+  'licenses/PDFJS-APACHE-2.0.txt',
+  'licenses/PDF-LIB-MIT.txt'
+];
+
+for (const relative of requiredFiles) {
+  const file = join(web, relative);
+  const info = await stat(file);
+  if (!info.isFile() || info.size === 0) {
+    throw new Error(`Missing or empty web asset: ${relative}`);
+  }
+}
+
+const html = await readFile(join(web, 'index.html'), 'utf8');
+const script = await readFile(join(web, 'app.js'), 'utf8');
+const styles = await readFile(join(web, 'styles.css'), 'utf8');
+const requiredIds = [
+  'openBtn', 'saveBtn', 'printBtn', 'editModeButton', 'editModeLabel', 'thumbnailList', 'workspace',
+  'readerPages', 'defaultPdfAppBtn', 'pdfCanvas', 'overlayLayer', 'textHitLayer', 'propertiesPanel',
+  'signatureModal', 'companyModal'
+];
+
+if (!/<html\s+lang="en">/.test(html) || !/<body\s+data-mode="reader">/.test(html)) {
+  throw new Error('The interface must start in English Reader Mode.');
+}
+
+for (const id of requiredIds) {
+  if (!html.includes(`id="${id}"`)) {
+    throw new Error(`index.html is missing #${id}`);
+  }
+}
+
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+const idSet = new Set(ids);
+if (idSet.size !== ids.length) {
+  const duplicates = [...idSet].filter((id) => ids.filter((candidate) => candidate === id).length > 1);
+  throw new Error(`index.html has duplicate IDs: ${duplicates.join(', ')}`);
+}
+
+for (const match of script.matchAll(/\$\("([A-Za-z0-9_-]+)"\)/g)) {
+  if (!idSet.has(match[1])) {
+    throw new Error(`app.js references missing DOM ID #${match[1]}`);
+  }
+}
+
+if (!script.includes('pdf.worker.min.mjs') || !script.includes('PDFDocument')) {
+  throw new Error('app.js is not wired to the local PDF engines.');
+}
+
+if (!styles.includes('font-family: "Noto Sans Bengali"') ||
+    !script.includes('"Noto Sans Bengali"')) {
+  throw new Error('The bundled Bangla font is not wired to both the UI and exported canvas text.');
+}
+
+console.log('CloudCore PDF Studio web assets verified.');

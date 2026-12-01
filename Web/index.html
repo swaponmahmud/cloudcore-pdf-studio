@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f9fc">
+  <title>CloudCore PDF Studio</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-mode="reader">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand" aria-label="CloudCore PDF Studio">
+        <img class="brand-mark" src="./brand-icon.png" width="40" height="40" alt="">
+        <div class="brand-copy">
+          <strong>CloudCore <span>PDF Studio</span></strong>
+          <small>PDF reader and editor</small>
+        </div>
+      </div>
+
+      <div class="topbar-actions topbar-actions--primary" aria-label="File actions">
+        <input id="pdfInput" class="visually-hidden" type="file" accept="application/pdf,.pdf" tabindex="-1" aria-label="Choose a PDF file">
+        <input id="imageInput" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" tabindex="-1" aria-label="Choose an image" data-edit-only>
+        <button id="openBtn" class="button button--primary" type="button" aria-label="Open PDF">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.75 7.5h6l2 2h8.5v8.25A2.25 2.25 0 0 1 18 20H6a2.25 2.25 0 0 1-2.25-2.25V7.5Z"/><path d="M3.75 7.5V6.25A2.25 2.25 0 0 1 6 4h4.25l2 2h4.25"/></svg>
+          <span>Open PDF</span>
+          <kbd>Ctrl+O</kbd>
+        </button>
+        <button id="printBtn" class="button" type="button" disabled aria-label="Print PDF">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3.75h10V8M6 17H4.75A1.75 1.75 0 0 1 3 15.25v-5.5A1.75 1.75 0 0 1 4.75 8h14.5A1.75 1.75 0 0 1 21 9.75v5.5A1.75 1.75 0 0 1 19.25 17H18"/><path d="M7 14h10v6.25H7z"/><circle cx="17.75" cy="11.25" r=".75" class="icon-fill"/></svg>
+          <span>Print</span>
+        </button>
+        <button id="editModeButton" class="button button--mode" type="button" aria-pressed="false" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 16.5-1 3.5 3.5-1L18.75 7.75 16.25 5.25 5 16.5Z"/><path d="m14.5 7 2.5 2.5"/></svg>
+          <span id="editModeLabel">Edit Mode</span>
+        </button>
+        <button id="saveBtn" class="button" type="button" disabled aria-label="Save a copy" data-edit-only>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.75h11l3.25 3.25v13.25H4.75V4Z"/><path d="M8 3.75v5.5h7.25v-5.5M8.25 20.25v-7h7.5v7"/></svg>
+          <span>Save a Copy</span>
+          <kbd>Ctrl+S</kbd>
+        </button>
+      </div>
+
+      <div class="topbar-actions topbar-actions--history" aria-label="Edit history" data-edit-only>
+        <button id="undoBtn" class="icon-button" type="button" disabled aria-label="Undo" data-tooltip="Undo · Ctrl+Z">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7-4 4 4 4M5 11h8.25a5.75 5.75 0 0 1 5.75 5.75V19"/></svg>
+        </button>
+        <button id="redoBtn" class="icon-button" type="button" disabled aria-label="Redo" data-tooltip="Redo · Ctrl+Y">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 7 4 4-4 4M19 11h-8.25A5.75 5.75 0 0 0 5 16.75V19"/></svg>
+        </button>
+      </div>
+
+      <div class="topbar-spacer"></div>
+
+      <label class="search-box" for="searchInput">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.25"/><path d="m15.25 15.25 4.5 4.5"/></svg>
+        <input id="searchInput" type="search" placeholder="Find in PDF" aria-label="Find in PDF" autocomplete="off" disabled>
+        <kbd>Ctrl+F</kbd>
+      </label>
+
+      <button id="defaultPdfAppBtn" class="button button--default-app" type="button" aria-label="Set as default PDF reader" title="Set as default PDF reader" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.75h8.25L18.5 8v12.25H6zM14 3.75V8h4.5M9 14l2 2 4-4"/></svg>
+        <span>Set as Default</span>
+      </button>
+
+      <button class="company-link" type="button" data-external="https://cloudcoresoft.com/" aria-label="Open the CloudCoreSoft website">
+        <span class="presence-dot" aria-hidden="true"></span>
+        <span>CloudCoreSoft</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8.5 8.5M18 13.5v4.75A1.75 1.75 0 0 1 16.25 20h-10.5A1.75 1.75 0 0 1 4 18.25V7.75A1.75 1.75 0 0 1 5.75 6h4.75"/></svg>
+      </button>
+    </header>
+
+    <main class="main-layout">
+      <aside class="left-panel" aria-label="PDF pages and tools">
+        <section class="tool-section" aria-labelledby="editToolsTitle" data-edit-only>
+          <div class="section-heading">
+            <h2 id="editToolsTitle">Editing Tools</h2>
+          </div>
+          <div class="tool-grid" role="toolbar" aria-label="Editing tools">
+            <button id="toolSelect" class="tool-button is-active" type="button" aria-label="Select and move" aria-pressed="true" data-tool="select">
+              <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 3.5 12.5 9-6.1 1.05-3.15 5.45L6 3.5Z"/></svg></span>
+              <span>Select</span>
+              <small>Move</small>
+            </button>
+            <button id="toolRegion" class="tool-button tool-button--region" type="button" aria-label="Area Select" aria-pressed="false" data-tool="region" title="Drag a rectangle on the page">
+              <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5" width="15" height="14" rx="1.5" stroke-dasharray="2.5 2.5"/></svg></span>
+              <span>Area Select</span>
+            </button>
+            <button id="toolText" class="tool-button" type="button" aria-label="Add or replace text" aria-pressed="false" data-tool="text">
+              <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M12 5v14M8.5 19h7"/></svg></span>
+              <span>Text</span>
+              <small>Bangla / English</small>
+            </button>
+            <button id="toolImage" class="tool-button" type="button" aria-label="Add an image" aria-pressed="false" data-tool="image">
+              <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.75" y="4.25" width="16.5" height="15.5" rx="2"/><circle cx="9" cy="9.25" r="1.5"/><path d="m5.5 17 4.25-4.25 2.75 2.5 2.5-2.5L19 17"/></svg></span>
+              <span>Image</span>
+              <small>PNG / JPG</small>
+            </button>
+            <button id="toolWhiteout" class="tool-button" type="button" aria-label="Whiteout" aria-pressed="false" data-tool="whiteout">
+              <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 17.5-3-3L14.5 4l5.5 5.5L10.5 19H4v-1.5h3Z"/><path d="m11.75 6.75 5.5 5.5"/></svg></span>
+              <span>Whiteout</span>
+              <small>Cover</small>
+            </button>
+            <button id="toolHighlight" class="tool-button" type="button" aria-label="Highlight" aria-pressed="false" data-tool="highlight">
+              <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 16.5-2.5-2.5L14 4.5 19.5 10 10 19.5H4.5v-3H7Z"/><path class="icon-fill" d="M3.5 21h17v-2h-17z"/></svg></span>
+              <span>Highlight</span>
+              <small>Marker</small>
+            </button>
+            <button id="toolDraw" class="tool-button" type="button" aria-label="Draw freehand" aria-pressed="false" data-tool="draw">
+              <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.75c3.5-6.5 5.5-6.5 6.25-4.25.7 2.1-1.5 4.25.75 4.25 2 0 2.1-4.75 4.25-4.75 1.5 0 .75 3 2.25 3 1 0 1.5-.75 2.5-2"/></svg></span>
+              <span>Draw</span>
+              <small>Freehand</small>
+            </button>
+            <button id="toolSignature" class="tool-button tool-button--accent" type="button" aria-label="Add a signature" aria-pressed="false" data-tool="signature">
+              <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.75 17.5c4-4.5 5.25-9.75 7-10.5 1.25-.5 1.5 1.75.25 4.5-1 2.25-2.1 4.5-1 5.25 1.2.8 2.5-3.25 4-3.25 1.25 0 .2 3.25 1.5 3.25 1 0 1.25-1.75 2.25-1.75.75 0 1 1.25 2.5 1.25"/><path d="M3.75 20h16.5"/></svg></span>
+              <span>Signature</span>
+              <small>Draw / Upload</small>
+            </button>
+            <button id="toolCompany" class="tool-button tool-button--accent" type="button" aria-label="Company profile" aria-pressed="false" data-tool="company">
+              <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 20V6.5h9V20M13.5 10h6v10M7.5 9.5h3M7.5 13h3M7.5 16.5h3M16.5 13h1M16.5 16.5h1M3 20h18"/></svg></span>
+              <span>Company</span>
+              <small>Profile</small>
+            </button>
+            <button id="toolWebsite" class="tool-button tool-button--wide" type="button" aria-label="Insert the company website" aria-pressed="false" data-tool="website">
+              <span class="tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.15 2.35 3.25 5.2 3.25 8.5S14.15 18.15 12 20.5C9.85 18.15 8.75 15.3 8.75 12S9.85 5.85 12 3.5Z"/></svg></span>
+              <span>Insert Website</span>
+              <small>cloudcoresoft.com</small>
+            </button>
+          </div>
+          <button id="regionSelectAllBtn" class="secondary-action region-select-all" type="button" hidden>Select Full Page</button>
+        </section>
+
+        <section class="pages-section" aria-labelledby="pagesTitle">
+          <div class="section-heading section-heading--row">
+            <div>
+              <h2 id="pagesTitle">Pages</h2>
+              <span id="pageCountSidebar">No PDF open</span>
+            </div>
+            <button class="mini-button" type="button" id="toggleThumbnails" aria-label="Toggle compact thumbnails">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+            </button>
+          </div>
+          <div id="thumbnailList" class="thumbnail-list" role="list" aria-label="Page thumbnails">
+            <div class="thumbnail-placeholder" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <section class="editor-column" aria-label="PDF document">
+        <div class="document-bar">
+          <div class="document-info">
+            <span class="file-type">PDF</span>
+            <div>
+              <strong id="documentName">No PDF open</strong>
+              <small id="documentMeta"></small>
+            </div>
+          </div>
+
+          <div class="page-controls" aria-label="Page navigation">
+            <button id="prevPageBtn" class="icon-button icon-button--compact" type="button" disabled aria-label="Previous page">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>
+            </button>
+            <label class="page-number-control" for="pageNumberInput">
+              <span class="visually-hidden">Current page</span>
+              <input id="pageNumberInput" type="number" min="1" value="1" disabled>
+              <span aria-hidden="true">/</span>
+              <span id="pageCount">0</span>
+            </label>
+            <button id="nextPageBtn" class="icon-button icon-button--compact" type="button" disabled aria-label="Next page">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+
+          <div class="view-controls" aria-label="View controls">
+            <button id="zoomOutBtn" class="icon-button icon-button--compact" type="button" disabled aria-label="Zoom out">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>
+            </button>
+            <output id="zoomLabel" class="zoom-label">100%</output>
+            <button id="zoomInBtn" class="icon-button icon-button--compact" type="button" disabled aria-label="Zoom in">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg>
+            </button>
+            <span class="control-divider" aria-hidden="true"></span>
+            <button id="rotateBtn" class="icon-button icon-button--compact" type="button" disabled aria-label="Rotate clockwise" data-tooltip="Rotate clockwise">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8V3.75l-3.1 3.1A7.25 7.25 0 1 0 19 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="workspace" class="workspace">
+          <div id="emptyState" class="empty-state">
+            <div class="empty-illustration" aria-hidden="true">
+              <div class="document-stack document-stack--back"></div>
+              <div class="document-stack document-stack--middle"></div>
+              <div class="document-stack document-stack--front">
+                <span class="pdf-badge">PDF</span>
+                <span class="mock-line mock-line--long"></span>
+                <span class="mock-line"></span>
+                <span class="mock-line mock-line--short"></span>
+                <div class="edit-orbit"><svg viewBox="0 0 24 24"><path d="m5 16.5-1 3.5 3.5-1L18.75 7.75 16.25 5.25 5 16.5Z"/><path d="m14.5 7 2.5 2.5"/></svg></div>
+              </div>
+            </div>
+            <div class="empty-copy">
+              <h1>Open a PDF to get started</h1>
+              <p>Read, search, and print your PDF. Switch to Edit Mode to update text in Bangla or English, add images, or insert your signature.</p>
+              <div class="empty-actions">
+                <button class="button button--primary button--large" type="button" data-action="open-pdf">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.75 7.5h6l2 2h8.5v8.25A2.25 2.25 0 0 1 18 20H6a2.25 2.25 0 0 1-2.25-2.25V7.5Z"/><path d="M3.75 7.5V6.25A2.25 2.25 0 0 1 6 4h4.25l2 2h4.25"/></svg>
+                  Choose PDF
+                </button>
+                <span>Or drag a PDF here</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="readerPages" class="reader-pages" hidden aria-label="PDF pages" role="region"></div>
+          <div id="pageViewport" class="page-viewport" hidden aria-label="Current PDF page">
+            <div class="page-surface">
+              <canvas id="pdfCanvas" aria-label="PDF page"></canvas>
+              <div id="textHitLayer" class="text-hit-layer" aria-label="PDF text"></div>
+              <div id="overlayLayer" class="overlay-layer" aria-label="Edited objects"></div>
+            </div>
+          </div>
+          <div class="drop-indicator" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M4 15.5v4h16v-4"/></svg>
+            <strong>Drop the PDF here</strong>
+          </div>
+        </div>
+
+        <footer class="status-bar">
+          <div class="status-message">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusText" role="status" aria-live="polite">Ready to open a PDF</span>
+          </div>
+          <div class="privacy-note">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>
+            <span>Files stay on this device</span>
+          </div>
+          <span class="status-divider" aria-hidden="true" data-edit-only></span>
+          <span id="editCount" data-edit-only>0 changes</span>
+        </footer>
+      </section>
+
+      <aside id="propertiesPanel" class="properties-panel" aria-label="Object properties" data-edit-only>
+        <div class="properties-header">
+          <div>
+            <h2>Properties</h2>
+          </div>
+          <span class="selection-kind" id="selectionKind">No selection</span>
+        </div>
+
+        <section id="regionSelectionPanel" class="region-selection-panel" aria-labelledby="regionSelectionTitle" hidden>
+          <h3 id="regionSelectionTitle">Area Selection</h3>
+          <p id="regionSelectionSummary" role="status">Choose an action for the selected area.</p>
+          <div class="region-selection-actions">
+            <button id="regionEditBtn" class="button button--primary" type="button">Edit Selection</button>
+            <button id="regionMoveBtn" class="button" type="button">Move Selection</button>
+            <button id="regionReplaceImageBtn" class="button" type="button">Replace with Image</button>
+            <button id="regionDeleteBtn" class="button region-delete-button" type="button">Delete Selection</button>
+          </div>
+          <input id="regionImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-label="Choose replacement image" hidden>
+        </section>
+
+        <div class="no-selection" id="noSelectionState">
+          <div class="no-selection-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="m6 3.5 12.5 9-6.1 1.05-3.15 5.45L6 3.5Z"/></svg>
+          </div>
+          <strong>Select an object</strong>
+          <p>Click an added text box, image, or signature to view its properties.</p>
+        </div>
+
+        <div class="property-fields" id="propertyFields" aria-live="polite">
+          <label class="field field--full" for="propContent">
+            <span>Text</span>
+            <textarea id="propContent" rows="4" placeholder="Enter text in Bangla or English" disabled></textarea>
+          </label>
+
+          <div class="field-row">
+            <label class="field" for="propFontSize">
+              <span>Font size</span>
+              <div class="input-with-suffix">
+                <input id="propFontSize" type="number" min="6" max="200" value="18" disabled>
+                <span>pt</span>
+              </div>
+            </label>
+            <label class="field" for="propOpacity">
+              <span>Opacity</span>
+              <div class="input-with-suffix">
+                <input id="propOpacity" type="number" min="0" max="100" value="100" disabled>
+                <span>%</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="field-row">
+            <label class="field color-field" for="propColor">
+              <span>Text color</span>
+              <span class="color-input-wrap"><input id="propColor" type="color" value="#172033" disabled><span>#172033</span></span>
+            </label>
+            <label class="field color-field" for="propBackground">
+              <span>Background color</span>
+              <span class="color-input-wrap"><input id="propBackground" type="color" value="#ffffff" disabled><span>#FFFFFF</span></span>
+            </label>
+          </div>
+
+          <div class="layer-actions" aria-label="Layer order">
+            <button id="bringForwardBtn" class="secondary-action" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4-5 5h3v5h4V9h3l-5-5Z"/><path d="M5 18h14v2H5z"/></svg>
+              Bring Forward
+            </button>
+            <button id="sendBackwardBtn" class="secondary-action" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 15-5-5h3V5h4v5h3l-5 5Z"/><path d="M5 18h14v2H5z"/></svg>
+              Send Backward
+            </button>
+          </div>
+
+          <div class="object-actions">
+            <button id="duplicateObjectBtn" class="secondary-action" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+              Duplicate
+            </button>
+            <button id="deleteObjectBtn" class="secondary-action secondary-action--danger" type="button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l.75 13h9.5l.75-13M10 11v5M14 11v5"/></svg>
+              Delete
+            </button>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="company-card-mark" aria-hidden="true">C</div>
+          <div>
+            <strong>CloudCoreSoft</strong>
+            <span>Saved company profile</span>
+          </div>
+          <button type="button" data-action="edit-company" aria-label="Edit company profile">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 16.5-1 3.5 3.5-1L18.75 7.75 16.25 5.25 5 16.5Z"/></svg>
+          </button>
+        </div>
+
+        <div class="editing-note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10.5V17M12 7.25v.25"/></svg>
+          <div>
+            <strong>Cover and replace</strong>
+            <p>Replaced text and images remain underneath the new content. Use secure redaction to permanently remove sensitive information.</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <dialog id="signatureModal" class="modal modal--signature" aria-labelledby="signatureModalTitle">
+    <form method="dialog" class="modal-card">
+      <header class="modal-header">
+        <div>
+          <h2 id="signatureModalTitle">Create a Signature</h2>
+          <p>Draw with a mouse or touch, or choose an image.</p>
+        </div>
+        <button id="cancelSignature" class="icon-button" type="button" aria-label="Close signature dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div class="signature-tabs" role="tablist" aria-label="Signature source">
+        <button class="signature-tab is-active" type="button" role="tab" aria-selected="true" data-signature-tab="draw">Draw</button>
+        <button class="signature-tab" type="button" role="tab" aria-selected="false" data-signature-tab="upload">Choose Image</button>
+      </div>
+      <div class="signature-canvas-wrap">
+        <canvas id="signatureCanvas" width="720" height="260" aria-label="Signature drawing area"></canvas>
+        <span>Sign above this line</span>
+      </div>
+      <label class="signature-upload" for="uploadSignatureInput">
+        <input id="uploadSignatureInput" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M4 14.5V20h16v-5.5"/></svg>
+        <strong>Choose a signature image</strong>
+        <small>PNG, JPG, or WebP. A transparent PNG works best.</small>
+      </label>
+      <div class="modal-note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20 7v5.25c0 4.25-3 7.25-8 8.25-5-1-8-4-8-8.25V7l8-3.5Z"/></svg>
+        <span>Your visual signature is stored on this device.</span>
+      </div>
+      <footer class="modal-footer">
+        <button id="clearSignature" class="button" type="button">Clear</button>
+        <div class="modal-footer-spacer"></div>
+        <button class="button" type="button" data-action="cancel-signature">Cancel</button>
+        <button id="saveSignature" class="button button--primary" type="button">Save and Insert</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="companyModal" class="modal" aria-labelledby="companyModalTitle">
+    <form method="dialog" class="modal-card">
+      <header class="modal-header">
+        <div>
+          <h2 id="companyModalTitle">Company Profile</h2>
+          <p>Save your company details for use in future PDFs.</p>
+        </div>
+        <button id="cancelCompany" class="icon-button" type="button" aria-label="Close company profile dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div class="company-form">
+        <label class="field field--full" for="companyNameInput">
+          <span>Company name</span>
+          <input id="companyNameInput" type="text" value="CloudCoreSoft" autocomplete="organization">
+        </label>
+        <label class="field field--full" for="companyWebsiteInput">
+          <span>Website</span>
+          <div class="input-with-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.15 2.35 3.25 5.2 3.25 8.5S14.15 18.15 12 20.5C9.85 18.15 8.75 15.3 8.75 12S9.85 5.85 12 3.5Z"/></svg>
+            <input id="companyWebsiteInput" type="url" value="https://cloudcoresoft.com/" autocomplete="url">
+          </div>
+        </label>
+        <div class="upload-grid">
+          <label class="upload-tile" for="companyLogoInput">
+            <input id="companyLogoInput" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+            <span class="upload-tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.75" y="4.25" width="16.5" height="15.5" rx="2"/><circle cx="9" cy="9.25" r="1.5"/><path d="m5.5 17 4.25-4.25 2.75 2.5 2.5-2.5L19 17"/></svg></span>
+            <strong>Company logo</strong>
+            <small>PNG, JPG, SVG</small>
+            <span class="upload-link">Choose Image</span>
+          </label>
+          <label class="upload-tile" for="companySignatureInput">
+            <input id="companySignatureInput" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp">
+            <span class="upload-tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.75 17.5c4-4.5 5.25-9.75 7-10.5 1.25-.5 1.5 1.75.25 4.5-1 2.25-2.1 4.5-1 5.25 1.2.8 2.5-3.25 4-3.25 1.25 0 .2 3.25 1.5 3.25 1 0 1.25-1.75 2.25-1.75.75 0 1 1.25 2.5 1.25"/><path d="M3.75 20h16.5"/></svg></span>
+            <strong>Saved signature</strong>
+            <small>A transparent PNG works best.</small>
+            <span class="upload-link">Choose Image</span>
+          </label>
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <span class="modal-footnote">Company details stay on this device.</span>
+        <div class="modal-footer-spacer"></div>
+        <button class="button" type="button" data-action="cancel-company">Cancel</button>
+        <button id="saveCompany" class="button button--primary" type="button">Save Profile</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="confirmModal" class="modal modal--compact" aria-labelledby="confirmTitle">
+    <form method="dialog" class="modal-card">
+      <div class="confirm-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3.5 21 20H3L12 3.5Z"/><path d="M12 9v5M12 17v.25"/></svg>
+      </div>
+      <h2 id="confirmTitle">Confirm Action</h2>
+      <p id="confirmMessage">Are you sure you want to continue?</p>
+      <footer class="modal-footer modal-footer--center">
+        <button id="confirmCancel" class="button" type="button">Cancel</button>
+        <button id="confirmAccept" class="button button--danger" type="button">Continue</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

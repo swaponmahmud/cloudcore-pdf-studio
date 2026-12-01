@@ -1,0 +1,97 @@
+<Window x:Class="CloudCorePdfStudio.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="CloudCore PDF Studio"
+        Icon="Assets/CloudCorePdfStudio.png"
+        Language="en-US"
+        Width="1440"
+        Height="900"
+        MinWidth="1080"
+        MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource WindowBackgroundBrush}">
+  <Grid>
+    <wv2:WebView2 x:Name="EditorWebView"
+                  HorizontalAlignment="Stretch"
+                  VerticalAlignment="Stretch" />
+
+    <Border x:Name="StartupOverlay" Background="#F4F7FB">
+      <Grid>
+        <StackPanel x:Name="LoadingPanel"
+                    Width="420"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+          <Image Source="Assets/CloudCorePdfStudio.png"
+                 Width="66"
+                 Height="66"
+                 HorizontalAlignment="Center" />
+          <TextBlock Text="CloudCore PDF Studio"
+                     Margin="0,18,0,0"
+                     HorizontalAlignment="Center"
+                     Foreground="#132238"
+                     FontSize="25"
+                     FontWeight="SemiBold" />
+          <TextBlock Text="Starting PDF Studio…"
+                     Margin="0,8,0,0"
+                     HorizontalAlignment="Center"
+                     Foreground="#64748B"
+                     FontSize="15" />
+          <ProgressBar Height="4"
+                       Margin="72,24,72,0"
+                       IsIndeterminate="True"
+                       Foreground="#2563EB"
+                       Background="#DCE7F7" />
+        </StackPanel>
+
+        <Border x:Name="ErrorPanel"
+                Width="540"
+                Padding="32"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="White"
+                BorderBrush="#DCE4EF"
+                BorderThickness="1"
+                CornerRadius="18"
+                Visibility="Collapsed">
+          <StackPanel>
+            <TextBlock Text="PDF Studio could not start"
+                       FontSize="23"
+                       FontWeight="SemiBold"
+                       Foreground="#16243A" />
+            <TextBlock x:Name="ErrorMessage"
+                       Margin="0,12,0,0"
+                       TextWrapping="Wrap"
+                       Foreground="#64748B"
+                       FontSize="14" />
+            <TextBlock Margin="0,12,0,0"
+                       Text="Make sure Microsoft Edge WebView2 Runtime is installed, then try again."
+                       TextWrapping="Wrap"
+                       Foreground="#64748B"
+                       FontSize="14" />
+            <StackPanel Margin="0,24,0,0" Orientation="Horizontal">
+              <Button x:Name="RetryButton"
+                      Click="RetryButton_Click"
+                      Padding="22,10"
+                      Background="#2563EB"
+                      Foreground="White"
+                      BorderThickness="0"
+                      Cursor="Hand"
+                      Content="Try Again"
+                      FontWeight="SemiBold" />
+              <Button Click="WebsiteButton_Click"
+                      Margin="10,0,0,0"
+                      Padding="22,10"
+                      Background="#EEF3FA"
+                      Foreground="#20314A"
+                      BorderThickness="0"
+                      Cursor="Hand"
+                      Content="CloudCoreSoft Website"
+                      FontWeight="SemiBold" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
