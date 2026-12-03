@@ -2218,6 +2218,7 @@ function bind(id, eventName, handler, options) {
 }
 
 function wireUi() {
+  bind("aboutBtn", "click", () => $("aboutModal").showModal());
   const desktop = globalThis.chrome?.webview;
   $("defaultPdfAppBtn").hidden = !desktop?.postMessage;
   bind("defaultPdfAppBtn", "click", () => desktop?.postMessage({ type: "openDefaultApps" }));

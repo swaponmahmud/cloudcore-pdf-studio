@@ -64,10 +64,9 @@
         <span>Set as Default</span>
       </button>
 
-      <button class="company-link" type="button" data-external="https://cloudcoresoft.com/" aria-label="Open the CloudCoreSoft website">
-        <span class="presence-dot" aria-hidden="true"></span>
-        <span>CloudCoreSoft</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8.5 8.5M18 13.5v4.75A1.75 1.75 0 0 1 16.25 20h-10.5A1.75 1.75 0 0 1 4 18.25V7.75A1.75 1.75 0 0 1 5.75 6h4.75"/></svg>
+      <button id="aboutBtn" class="button button--about" type="button" aria-haspopup="dialog" aria-controls="aboutModal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+        <span>About</span>
       </button>
     </header>
 
@@ -349,6 +348,22 @@
       </aside>
     </main>
   </div>
+
+  <dialog id="aboutModal" class="modal modal--about" aria-labelledby="aboutTitle">
+    <form method="dialog" class="modal-card">
+      <div class="about-content">
+        <img src="./brand-icon.png" width="48" height="48" alt="">
+        <div>
+          <h2 id="aboutTitle">CloudCore PDF Studio</h2>
+          <p id="aboutPublisher">Publisher: CloudCoreSoft</p>
+          <a class="about-website" href="https://cloudcoresoft.com/" target="_blank" rel="noopener noreferrer" data-external>cloudcoresoft.com</a>
+        </div>
+      </div>
+      <footer class="modal-footer about-footer">
+        <button class="button" type="submit" autofocus>Close</button>
+      </footer>
+    </form>
+  </dialog>
 
   <dialog id="signatureModal" class="modal modal--signature" aria-labelledby="signatureModalTitle">
     <form method="dialog" class="modal-card">

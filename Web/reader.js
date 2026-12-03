@@ -1,4 +1,4 @@
-import { Util } from "./vendor/pdf.min.mjs";
+import { normalizeUnicode, TextLayer } from "./vendor/pdf.min.mjs";
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -9,6 +9,7 @@ export class ContinuousReader {
     this.handlers = handlers;
     this.entries = [];
     this.resident = new Set();
+    this.selectionRetained = new Set();
     this.wanted = new Set();
     this.visible = false;
     this.zoom = 1;
@@ -16,6 +17,15 @@ export class ContinuousReader {
     this.query = "";
     this.revision = 0;
     workspace.addEventListener("scroll", () => this.schedule(), { passive: true });
+    document.addEventListener("selectionchange", () => {
+      if (this.selectionRetained.size) this.schedule();
+    });
+    document.addEventListener("copy", (event) => {
+      if (event.target instanceof Element && event.target.closest("input, textarea, [contenteditable]")) return;
+      if (!this.visible || !this.getSelectionRange() || !event.clipboardData) return;
+      event.clipboardData.setData("text/plain", normalizeUnicode(document.getSelection().toString()).replaceAll("\u0000", ""));
+      event.preventDefault();
+    }, { capture: true });
     new ResizeObserver(() => this.schedule()).observe(workspace);
   }
 
@@ -176,8 +186,13 @@ export class ContinuousReader {
     const wanted = this.entries.slice(start, end);
     wanted.sort((a, b) => Math.abs(a.number - current.number) - Math.abs(b.number - current.number));
     this.wanted = new Set(wanted);
+    const selection = this.getSelectionRange();
+    const preservesSelection = (entry) => entry.copyLayer && selection?.intersectsNode(entry.copyLayer);
+    for (const entry of this.selectionRetained) {
+      if (!this.wanted.has(entry) && !preservesSelection(entry)) this.release(entry);
+    }
     for (const entry of this.resident) {
-      if (!this.wanted.has(entry)) this.release(entry);
+      if (!this.wanted.has(entry)) this.release(entry, preservesSelection(entry));
     }
     if (this.active && !this.wanted.has(this.active.entry)) this.active.task?.cancel();
     void this.renderNext();
@@ -187,15 +202,36 @@ export class ContinuousReader {
     this.revision += 1;
     this.active?.task?.cancel();
     for (const entry of this.resident) this.release(entry);
+    for (const entry of this.selectionRetained) this.release(entry);
   }
 
-  release(entry) {
-    if (entry.canvas) entry.canvas.width = entry.canvas.height = 0;
-    entry.frame.replaceChildren();
+  getSelectionRange() {
+    const selection = document.getSelection();
+    if (!selection || selection.isCollapsed || !selection.rangeCount) return null;
+    if (!this.container.contains(selection.anchorNode) && !this.container.contains(selection.focusNode)) return null;
+    return selection.getRangeAt(0);
+  }
+
+  release(entry, keepSelection = false) {
+    if (entry.canvas) {
+      entry.canvas.width = entry.canvas.height = 0;
+      entry.canvas.remove();
+    }
+    entry.searchLayer?.remove();
     entry.canvas = null;
-    entry.textLayer = null;
+    entry.searchLayer = null;
     entry.viewport = null;
     this.resident.delete(entry);
+    if (keepSelection) {
+      this.selectionRetained.add(entry);
+      return;
+    }
+    entry.copyTask?.cancel();
+    entry.copyTask = null;
+    entry.copyLayer = null;
+    entry.textContent = null;
+    entry.frame.replaceChildren();
+    this.selectionRetained.delete(entry);
   }
 
   async renderNext() {
@@ -234,12 +270,14 @@ export class ContinuousReader {
 
       entry.canvas = canvas;
       entry.viewport = viewport;
-      entry.textLayer = document.createElement("div");
-      entry.textLayer.className = "reader-text-layer";
-      entry.textLayer.setAttribute("aria-hidden", "true");
-      entry.frame.replaceChildren(canvas, entry.textLayer);
+      entry.searchLayer = document.createElement("div");
+      entry.searchLayer.className = "reader-text-layer";
+      entry.searchLayer.setAttribute("aria-hidden", "true");
+      this.selectionRetained.delete(entry);
+      entry.frame.prepend(canvas, entry.searchLayer);
       this.resident.add(entry);
-      this.renderSearchHits(entry);
+      if (entry.copyLayer) this.renderSearchHits(entry);
+      else void this.renderCopyLayer(entry, page, viewport);
     } catch (error) {
       if (error?.name !== "RenderingCancelledException" && stillWanted()) {
         const message = document.createElement("p");
@@ -255,33 +293,48 @@ export class ContinuousReader {
     }
   }
 
-  async renderSearchHits(entry) {
-    const { textLayer, viewport } = entry;
-    if (!textLayer) return;
-    textLayer.replaceChildren();
-    const query = this.query;
-    if (!query) return;
-    const pdf = this.pdf;
+  async renderCopyLayer(entry, page, viewport) {
+    const container = document.createElement("div");
+    container.className = "reader-copy-layer";
+    container.style.setProperty("--total-scale-factor", viewport.scale * (viewport.userUnit ?? 1));
+    entry.copyLayer = container;
+    entry.frame.append(container);
     try {
-      const page = await pdf.getPage(entry.number);
-      const { items } = await page.getTextContent();
-      if (entry.textLayer !== textLayer || this.query !== query || this.pdf !== pdf) return;
-      const base = page.getViewport({ scale: 1, rotation: 0 });
-      for (const item of items) {
-        if (!item.str?.toLocaleLowerCase().includes(query)) continue;
-        const [, , a, b, x, y] = Util.transform(base.transform, item.transform);
-        const [x1, y1] = viewport.convertToViewportPoint(...base.convertToPdfPoint(x, y));
-        const [x2, y2] = viewport.convertToViewportPoint(...base.convertToPdfPoint(x + Math.abs(item.width), y - Math.hypot(a, b)));
-        const hit = document.createElement("span");
-        hit.className = "reader-search-hit";
-        Object.assign(hit.style, {
-          left: `${Math.min(x1, x2)}px`, top: `${Math.min(y1, y2)}px`,
-          width: `${Math.abs(x2 - x1)}px`, height: `${Math.abs(y2 - y1)}px`,
-        });
-        textLayer.append(hit);
-      }
+      const textContent = await page.getTextContent();
+      if (entry.copyLayer !== container) return;
+      entry.textContent = textContent;
+      const task = new TextLayer({ textContentSource: textContent, container, viewport });
+      entry.copyTask = task;
+      await task.render();
+      if (entry.copyLayer !== container) return;
+      entry.copyTask = null;
+      this.renderSearchHits(entry);
     } catch (error) {
-      if (this.pdf === pdf) console.warn("Could not highlight PDF search results.", error);
+      if (entry.copyLayer === container) {
+        entry.copyTask = null;
+        console.warn("Could not load selectable PDF text.", error);
+      }
+    }
+  }
+
+  renderSearchHits(entry) {
+    const { searchLayer, textContent, viewport } = entry;
+    if (!searchLayer) return;
+    searchLayer.replaceChildren();
+    const query = this.query;
+    if (!query || !textContent) return;
+    for (const item of textContent.items) {
+      if (!item.str?.toLocaleLowerCase().includes(query)) continue;
+      const [, , a, b, x, y] = item.transform;
+      const [x1, y1] = viewport.convertToViewportPoint(x, y);
+      const [x2, y2] = viewport.convertToViewportPoint(x + Math.abs(item.width), y + Math.hypot(a, b));
+      const hit = document.createElement("span");
+      hit.className = "reader-search-hit";
+      Object.assign(hit.style, {
+        left: `${Math.min(x1, x2)}px`, top: `${Math.min(y1, y2)}px`,
+        width: `${Math.abs(x2 - x1)}px`, height: `${Math.abs(y2 - y1)}px`,
+      });
+      searchLayer.append(hit);
     }
   }
 }

@@ -214,7 +214,6 @@ body[data-mode="reader"] [data-edit-only] {
 .button,
 .icon-button,
 .mini-button,
-.company-link,
 .tool-button,
 .secondary-action {
   cursor: pointer;
@@ -433,38 +432,16 @@ body[data-mode="reader"] [data-edit-only] {
   color: #9aa5b7;
 }
 
-.company-link {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 9px;
-  color: #526076;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-family: var(--font-latin);
-  font-size: 11px;
-  font-weight: 650;
+.button--about {
+  flex: 0 0 auto;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 10px;
 }
 
-.company-link:hover {
-  color: var(--blue);
-  background: var(--blue-soft);
-  border-color: #dbe8fb;
-}
-
-.company-link svg {
-  width: 14px;
-  height: 14px;
-}
-
-.presence-dot {
-  width: 7px;
-  height: 7px;
-  background: #2bb77a;
-  border: 2px solid #d8f5e9;
-  border-radius: 50%;
-  box-sizing: content-box;
+.button--about svg {
+  width: 16px;
+  height: 16px;
 }
 
 .main-layout {
@@ -1128,6 +1105,49 @@ body[data-mode="reader"] .workspace::before {
   border-radius: 2px;
 }
 
+/* Align PDF.js text runs with the painted page while leaving the canvas visible. */
+.reader-copy-layer {
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+  --min-font-size: 1;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: clip;
+  text-align: start;
+  transform-origin: 0 0;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  user-select: text;
+}
+
+.reader-copy-layer:empty {
+  pointer-events: none;
+}
+
+.reader-copy-layer :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  user-select: text;
+  font-size: calc(var(--total-scale-factor) * var(--min-font-size) * var(--font-height, 0));
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1)) scale(calc(1 / var(--min-font-size)));
+  transform-origin: 0 0;
+}
+
+.reader-copy-layer ::selection {
+  color: transparent;
+  background: rgba(37, 99, 235, .30);
+}
+
+.reader-copy-layer[data-main-rotation="90"] { transform: rotate(90deg) translateY(-100%); }
+.reader-copy-layer[data-main-rotation="180"] { transform: rotate(180deg) translate(-100%, -100%); }
+.reader-copy-layer[data-main-rotation="270"] { transform: rotate(270deg) translateX(-100%); }
+
 .reader-page-error {
   padding: 24px;
   color: var(--ink-muted);
@@ -1756,6 +1776,45 @@ body[data-mode="reader"] .text-hit-layer * {
   box-shadow: var(--shadow-md);
 }
 
+.modal--about {
+  width: min(410px, calc(100vw - 32px));
+}
+
+.about-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 24px 22px;
+}
+
+.about-content img {
+  flex: 0 0 48px;
+}
+
+.about-content h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 740;
+}
+
+.about-content p {
+  margin: 4px 0;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.about-website {
+  color: var(--blue-dark);
+  font-size: 13px;
+  text-underline-offset: 2px;
+}
+
+.about-footer {
+  justify-content: flex-end;
+}
+
 .modal-header {
   display: flex;
   align-items: flex-start;
@@ -2116,8 +2175,7 @@ body[data-mode="reader"] .text-hit-layer * {
   }
 
   .button kbd,
-  .search-box kbd,
-  .company-link span:not(.presence-dot) {
+  .search-box kbd {
     display: none;
   }
 
@@ -2214,8 +2272,7 @@ body[data-mode="reader"] .text-hit-layer * {
     height: 36px;
   }
 
-  .brand-copy,
-  .company-link {
+  .brand-copy {
     display: none;
   }
 

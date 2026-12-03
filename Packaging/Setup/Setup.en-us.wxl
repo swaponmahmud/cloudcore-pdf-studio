@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WixLocalization Culture="en-us" Language="1033" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <!-- WixStdBA reads this complete localization when loading its standard theme. -->
+  <String Id="Caption" Value="[WixBundleName] Setup" />
+  <String Id="Title" Value="[WixBundleName]" />
+  <String Id="CheckingForUpdatesLabel" Value="Looking for updates..." />
+  <String Id="UpdateButton" Value="&amp;Update to [WixStdBAUpdateAvailable]" />
+  <String Id="InstallHeader" Value="Install" />
+  <String Id="InstallMessage" Value="Select Install to add [WixBundleName] to this PC." />
+  <String Id="InstallMessageOptions" Value="Select Install to continue or Options to review setup settings." />
+  <String Id="InstallVersion" Value="Version [WixBundleVersion]" />
+  <String Id="ConfirmCancelMessage" Value="Cancel this setup?" />
+  <String Id="ExecuteUpgradeRelatedBundleMessage" Value="Removing the earlier release" />
+
+  <String Id="HelpHeader" Value="Setup Commands" />
+  <String Id="HelpText" Value="Choose /install, /repair or /uninstall to manage the app.&#xA;Use /layout [directory] to save a local setup copy.&#xA;Use /passive for progress only or /quiet for no setup window.&#xA;Use /norestart to prevent restarts and /log [file] to save a log." />
+  <String Id="HelpCloseButton" Value="&amp;Close" />
+  <String Id="InstallLicenseLinkText" Value="View the &lt;a href=&quot;#&quot;&gt;license&lt;/a&gt; for [WixBundleName]." />
+  <String Id="InstallAcceptCheckbox" Value="I &amp;accept the license terms" />
+  <String Id="InstallOptionsButton" Value="&amp;Options" />
+  <String Id="InstallInstallButton" Value="&amp;Install" />
+  <String Id="InstallCancelButton" Value="&amp;Cancel" />
+  <String Id="OptionsHeader" Value="Options" />
+  <String Id="OptionsLocationLabel" Value="Program folder:" />
+  <String Id="OptionsBrowseButton" Value="&amp;Browse" />
+  <String Id="OptionsOkButton" Value="&amp;OK" />
+  <String Id="OptionsCancelButton" Value="&amp;Cancel" />
+
+  <String Id="ProgressHeader" Value="Setup in progress" />
+  <String Id="ProgressLabel" Value="Current step:" />
+  <String Id="OverallProgressPackageText" Value="Preparing setup..." />
+  <String Id="ProgressCancelButton" Value="&amp;Cancel" />
+  <String Id="ModifyHeader" Value="Manage Installation" />
+  <String Id="ModifyRepairButton" Value="&amp;Repair" />
+  <String Id="ModifyUninstallButton" Value="&amp;Uninstall" />
+  <String Id="ModifyCancelButton" Value="&amp;Cancel" />
+
+  <String Id="SuccessHeader" Value="Setup complete" />
+  <String Id="SuccessCacheHeader" Value="Setup files cached" />
+  <String Id="SuccessInstallHeader" Value="Installation complete" />
+  <String Id="SuccessLayoutHeader" Value="Local setup copy created" />
+  <String Id="SuccessModifyHeader" Value="Setup changes applied" />
+  <String Id="SuccessRepairHeader" Value="Repair complete" />
+  <String Id="SuccessUninstallHeader" Value="Uninstall complete" />
+  <String Id="SuccessUnsafeUninstallHeader" Value="Uninstall complete" />
+  <String Id="SuccessLaunchButton" Value="PDF &amp;Default" />
+  <String Id="SuccessRestartText" Value="Restart Windows to finish setting up the app." />
+  <String Id="SuccessUninstallRestartText" Value="Restart Windows to finish uninstalling the app." />
+  <String Id="SuccessRestartButton" Value="&amp;Restart" />
+  <String Id="SuccessCloseButton" Value="&amp;Close" />
+
+  <String Id="FailureHeader" Value="Setup could not finish" />
+  <String Id="FailureCacheHeader" Value="Could not cache setup files" />
+  <String Id="FailureInstallHeader" Value="Installation failed" />
+  <String Id="FailureLayoutHeader" Value="Could not copy setup files" />
+  <String Id="FailureModifyHeader" Value="Could not apply changes" />
+  <String Id="FailureRepairHeader" Value="Repair failed" />
+  <String Id="FailureUninstallHeader" Value="Uninstall failed" />
+  <String Id="FailureUnsafeUninstallHeader" Value="Uninstall failed" />
+  <String Id="FailureHyperlinkLogText" Value="See the &lt;a href=&quot;#&quot;&gt;setup log&lt;/a&gt; for details." />
+  <String Id="FailureRestartText" Value="Restart Windows to finish restoring the previous setup." />
+  <String Id="FailureRestartButton" Value="&amp;Restart" />
+  <String Id="FailureCloseButton" Value="&amp;Close" />
+
+  <String Id="FilesInUseTitle" Value="Open Applications" />
+  <String Id="FilesInUseLabel" Value="These applications are using files that setup needs to update:" />
+  <String Id="FilesInUseNetfxCloseRadioButton" Value="&amp;Close the listed applications." />
+  <String Id="FilesInUseCloseRadioButton" Value="&amp;Close the listed apps and reopen them when possible." />
+  <String Id="FilesInUseDontCloseRadioButton" Value="&amp;Keep the apps open and restart Windows later." />
+  <String Id="FilesInUseRetryButton" Value="&amp;Retry" />
+  <String Id="FilesInUseIgnoreButton" Value="&amp;Ignore" />
+  <String Id="FilesInUseExitButton" Value="E&amp;xit" />
+</WixLocalization>

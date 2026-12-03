@@ -12,9 +12,8 @@ public partial class MainWindow : Window
     private const string AppOrigin = "https://app.cloudcore.local";
     private const string AppEntryUrl = AppOrigin + "/index.html";
     private const string StartupPdfScheme = "cloudcore-pdf";
-    private const string RegisteredAppName = "CloudCore PDF Studio";
     private const long MaximumPdfBytes = 512L * 1024L * 1024L;
-    private readonly string? _startupPdfArgument = Environment.GetCommandLineArgs().ElementAtOrDefault(1);
+    private readonly string? _startupPdfArgument;
     private FileStream? _startupPdfStream;
     private string? _startupPdfUrl;
     private bool _startupPdfOffered;
@@ -22,8 +21,9 @@ public partial class MainWindow : Window
     private bool _coreEventsAttached;
     private bool _initializing;
 
-    public MainWindow()
+    public MainWindow(string? startupPdfArgument)
     {
+        _startupPdfArgument = startupPdfArgument;
         InitializeComponent();
         Loaded += MainWindow_Loaded;
     }
@@ -246,16 +246,9 @@ public partial class MainWindow : Window
 
     private void OpenDefaultAppsSettings()
     {
-        string url = OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000)
-            ? $"ms-settings:defaultapps?registeredAppMachine={Uri.EscapeDataString(RegisteredAppName)}"
-            : "ms-settings:defaultapps";
-        try
+        if (!WindowsPdfDefaults.TryOpen())
         {
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-        }
-        catch (Exception)
-        {
-            PostMessage(new { type = "nativeDefaultAppsError", error = "Open Windows Settings and choose CloudCore PDF Studio under Apps > Default apps > .pdf." });
+            PostMessage(new { type = "nativeDefaultAppsError", error = WindowsPdfDefaults.ManualSteps });
         }
     }
 

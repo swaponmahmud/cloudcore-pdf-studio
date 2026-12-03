@@ -1,0 +1,24 @@
+<Include xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- Microsoft .NET 10 release metadata: https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/10.0/releases.json -->
+  <ExePackage Id="DesktopRuntime" DisplayName="Microsoft .NET Desktop Runtime 10 (x64)"
+              DetectCondition="DesktopRuntimeVersion &gt;= v$(var.DesktopRuntimeMinimum)"
+              InstallArguments="/install /quiet /norestart" PerMachine="yes"
+              Permanent="yes" Vital="yes" Cache="remove">
+    <ExePackagePayload Name="windowsdesktop-runtime-10.0.15-win-x64.exe"
+                       DownloadUrl="https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.15/windowsdesktop-runtime-10.0.15-win-x64.exe"
+                       Size="60066584"
+                       Hash="F838960962172F1A769C49FA600E6F60F56F8D08A28E3CB878890FFC2E3A7A2E1B65697588E23EFA767B8B8E8523EC01F55E875120507DDE16D9A0869102DAB3" />
+  </ExePackage>
+
+  <!-- Signed Evergreen Standalone x64 redistributable from Microsoft's WebView2 download page.
+       Pin the HTTPS artifact and hash together; the public redirect can move to later releases. -->
+  <ExePackage Id="WebView2Evergreen" DisplayName="Microsoft Edge WebView2 Evergreen Runtime (x64)"
+              DetectCondition="WebView2Version &gt;= v$(var.WebView2Minimum)"
+              InstallArguments="/silent /install" PerMachine="yes"
+              Permanent="yes" Vital="yes" Cache="remove">
+    <ExePackagePayload Name="MicrosoftEdgeWebView2RuntimeInstallerX64.exe"
+                       DownloadUrl="https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/58f85fae-b5f5-4443-9b8d-6d4cf627d6f6/MicrosoftEdgeWebView2RuntimeInstallerX64.exe"
+                       Size="294302984"
+                       Hash="7CF1D1372279C87676359BB8056E0317276328E9D71BCB87EA711A5717EACE655B877798980ADFED465FE7D1E284CCC897C9C0DE97F7BC66C5277093E0C3A0B7" />
+  </ExePackage>
+</Include>

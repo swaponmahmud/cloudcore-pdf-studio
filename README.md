@@ -6,6 +6,8 @@ CloudCore PDF Studio is a local-first Windows PDF reader and visual editor from 
 
 The English interface opens each PDF in Reader Mode. Use **Open PDF** to choose a file, or drop it into the window. Scroll the main view to read all pages in order. The page indicator follows your position, and clicking a thumbnail jumps to that page. Hold **Ctrl** and scroll over the document to zoom. Use **Print** or **Ctrl+P** to preview and print the full document.
 
+To copy PDF text, drag across it in Reader Mode and press **Ctrl+C**. This supports Bangla and English when the PDF includes extractable text. Image-only pages need OCR before their text can be selected.
+
 Choose **Edit Mode** in the top bar to edit the current page. **Reader Mode** returns to continuous scrolling on that page and keeps your edits visible. **Save a Copy** exports the edited PDF.
 
 ## Select and edit part of a page
@@ -45,9 +47,9 @@ The repository includes the web assets needed to build and run. To refresh the P
 
 ## Windows installer
 
-Close CloudCore PDF Studio before upgrading. Run `CloudCore-PDF-Studio-Lite-1.3.0-win-x64.exe` with administrator approval. Lite uses the x64 .NET Desktop Runtime 10 and Microsoft Edge WebView2 Runtime already installed on your PC. Setup checks for both prerequisites. Once installed, open **CloudCore PDF Studio** from Start. Remove it from **Settings → Apps → Installed apps**.
+Close CloudCore PDF Studio before upgrading. Run `CloudCore-PDF-Studio-Setup-1.4.0-win-x64.exe` with administrator approval. The primary setup checks for a compatible x64 Microsoft .NET Desktop Runtime 10 and Microsoft Edge WebView2 Runtime. It downloads missing prerequisites from Microsoft and verifies each package before running it. The Lite installer uses runtimes already installed on the PC. After setup, open **CloudCore PDF Studio** from Start. Remove it from **Settings → Apps → Installed apps**.
 
-To open PDFs with Studio by default, choose **Set as Default** in the app. In Windows **Default apps**, select **CloudCore PDF Studio** for `.pdf`. After this one-time selection for your Windows account, double-clicking a PDF in File Explorer opens it in Reader Mode.
+On the setup completion screen, choose **PDF Default**. In Windows **Default apps**, choose **CloudCore PDF Studio** for `.pdf` and confirm. Windows applies this selection to your account. PDF files then use the Studio file icon in Explorer and open in Reader Mode when double-clicked. You can also open the same settings page later using **Set as Default** in the app.
 
 ## Build the installer
 
@@ -55,7 +57,7 @@ To open PDFs with Studio by default, choose **Set as Default** in the app. In Wi
 .\Build.ps1
 ```
 
-The Lite setup EXE is written to `artifacts\cloudcore-pdf-studio`. The build uses the .NET 10 SDK and WiX 6. Build with `-Edition Full` to package both runtimes. The Full build caches the signed Microsoft WebView2 redistributable after the first download and accepts a local copy via `-WebView2Installer`. Use `-OutputPath` to also copy the published app to a specified directory.
+The primary online Setup EXE is written to `artifacts\cloudcore-pdf-studio`. The build uses the .NET 10 SDK and WiX 6. Use `-Edition Lite` for setup with preinstalled runtimes or `-Edition Full` for offline setup with both runtimes included. The Full build caches the signed Microsoft WebView2 redistributable after the first download and accepts a local copy via `-WebView2Installer`. Use `-OutputPath` to also copy the published app to a specified directory.
 
 ## Privacy
 

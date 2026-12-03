@@ -1,4 +1,6 @@
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx">
+  <?include Prerequisites.wxi?>
   <?define StudioAppName = "CloudCore PDF Studio" ?>
   <?define StudioPdfProgId = "CloudCoreSoft.CloudCorePdfStudio.PDF" ?>
   <?define StudioCapabilities = "Software\CloudCoreSoft\CloudCore PDF Studio\Capabilities" ?>
@@ -14,6 +16,19 @@
     <Property Id="ARPPRODUCTICON" Value="CloudCorePdfStudio.ico" />
     <Property Id="ARPURLINFOABOUT" Value="https://cloudcoresoft.com/" />
     <Property Id="ARPHELPLINK" Value="https://cloudcoresoft.com/" />
+
+    <?if $(var.SetupEdition) != Full ?>
+    <netfx:DotNetCompatibilityCheck Property="STUDIODESKTOPRUNTIME" RuntimeType="desktop"
+                                   Platform="x64" Version="$(var.DesktopRuntimeMinimum)" RollForward="latestPatch" />
+    <Launch Condition='Installed OR STUDIODESKTOPRUNTIME = "0"'
+            Message="Microsoft .NET Desktop Runtime 10 (x64) is required. Run the main CloudCore PDF Studio Setup to install it." />
+    <?endif?>
+    <Property Id="STUDIOWEBVIEW2VERSION">
+      <RegistrySearch Id="SearchStudioWebView2Version" Root="HKLM" Bitness="always32"
+                      Key="$(var.WebView2RegistryKey)" Name="pv" Type="raw" />
+    </Property>
+    <Launch Condition='Installed OR (STUDIOWEBVIEW2VERSION AND STUDIOWEBVIEW2VERSION &gt;= "$(var.WebView2Minimum)")'
+            Message="Microsoft Edge WebView2 Evergreen Runtime $(var.WebView2Minimum) or newer is required for all users. Run the main CloudCore PDF Studio Setup to install it." />
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="CloudCoreSoftFolder" Name="CloudCoreSoft">

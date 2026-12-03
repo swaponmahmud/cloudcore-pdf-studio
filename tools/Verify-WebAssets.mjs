@@ -36,7 +36,7 @@ const styles = await readFile(join(web, 'styles.css'), 'utf8');
 const requiredIds = [
   'openBtn', 'saveBtn', 'printBtn', 'editModeButton', 'editModeLabel', 'thumbnailList', 'workspace',
   'readerPages', 'defaultPdfAppBtn', 'pdfCanvas', 'overlayLayer', 'textHitLayer', 'propertiesPanel',
-  'signatureModal', 'companyModal'
+  'signatureModal', 'companyModal', 'aboutBtn', 'aboutModal', 'aboutPublisher'
 ];
 
 if (!/<html\s+lang="en">/.test(html) || !/<body\s+data-mode="reader">/.test(html)) {
@@ -69,6 +69,31 @@ if (!script.includes('pdf.worker.min.mjs') || !script.includes('PDFDocument')) {
 if (!styles.includes('font-family: "Noto Sans Bengali"') ||
     !script.includes('"Noto Sans Bengali"')) {
   throw new Error('The bundled Bangla font is not wired to both the UI and exported canvas text.');
+}
+
+const [project, packageSource, setupSource] = await Promise.all([
+  readFile(join(root, 'CloudCorePdfStudio.csproj'), 'utf8'),
+  readFile(join(root, 'Packaging', 'Package.wxs'), 'utf8'),
+  readFile(join(root, 'Packaging', 'Setup', 'Bundle.wxs'), 'utf8')
+]);
+const studioPublisher = project.match(/<Company>\s*([^<]+?)\s*<\/Company>/)?.[1];
+const publisherFields = {
+  'Assembly Company': studioPublisher,
+  'Package Authors': project.match(/<Authors>\s*([^<]+?)\s*<\/Authors>/)?.[1],
+  'MSI Manufacturer': packageSource.match(/<Package\b[^>]*\bManufacturer="([^"]+)"/)?.[1],
+  'Setup Manufacturer': setupSource.match(/<Bundle\b[^>]*\bManufacturer="([^"]+)"/)?.[1]
+};
+for (const [field, value] of Object.entries(publisherFields)) {
+  if (value !== 'CloudCoreSoft') {
+    throw new Error(field + ' must be CloudCoreSoft; found ' + (value ?? 'no value') + '.');
+  }
+}
+
+const aboutMarkup = html.match(/<dialog\b[^>]*\bid="aboutModal"[^>]*>([\s\S]*?)<\/dialog>/)?.[1];
+const aboutPublisher = aboutMarkup?.match(/<p\s+id="aboutPublisher">\s*([^<]+?)\s*<\/p>/)?.[1];
+if (aboutPublisher !== 'Publisher: ' + studioPublisher ||
+    !/<a\b[^>]*\bhref="https:\/\/cloudcoresoft\.com\/"/.test(aboutMarkup ?? '')) {
+  throw new Error('The About dialog must visibly identify CloudCoreSoft as publisher and link to its website.');
 }
 
 console.log('CloudCore PDF Studio web assets verified.');

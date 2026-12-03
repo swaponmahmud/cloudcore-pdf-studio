@@ -4,10 +4,13 @@
     <OutputType>Package</OutputType>
     <OutputName>CloudCore-PDF-Studio-$(ReleaseVersion)-win-x64</OutputName>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <DefineConstants>$(DefineConstants);ReleaseVersion=$(ReleaseVersion)</DefineConstants>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+    <SetupEdition Condition="'$(SetupEdition)' == ''">Online</SetupEdition>
+    <DefineConstants>$(DefineConstants);ReleaseVersion=$(ReleaseVersion);SetupEdition=$(SetupEdition)</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Package.wxs" />
     <BindPath Include="$(AppPayloadDirectory)" BindName="App" />
+    <PackageReference Include="WixToolset.Netfx.wixext" Version="6.0.2" Condition="'$(SetupEdition)' != 'Full'" />
   </ItemGroup>
 </Project>

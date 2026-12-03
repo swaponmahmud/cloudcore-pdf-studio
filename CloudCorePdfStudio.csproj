@@ -11,7 +11,7 @@
     <Product>CloudCore PDF Studio</Product>
     <Company>CloudCoreSoft</Company>
     <Authors>CloudCoreSoft</Authors>
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
     <Description>Private, local-first PDF reader and visual editor with Bangla Unicode support.</Description>
     <Copyright>Copyright © 2026 CloudCoreSoft</Copyright>
     <ApplicationManifest>app.manifest</ApplicationManifest>

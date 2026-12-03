@@ -1,0 +1,7 @@
+<Include xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <?define DesktopRuntimeMinimum = "10.0.0" ?>
+  <?define DesktopRuntimeMajor = "10" ?>
+  <?define WebView2RegistryKey = "SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" ?>
+  <!-- The runtime build matches the WebView2 SDK build used by the app. -->
+  <?define WebView2Minimum = "158.0.4370.0" ?>
+</Include>

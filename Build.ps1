@@ -2,8 +2,8 @@
 param(
     [ValidateSet('Debug', 'Release')]
     [string] $Configuration = 'Release',
-    [ValidateSet('Lite', 'Full')]
-    [string] $Edition = 'Lite',
+    [ValidateSet('Online', 'Lite', 'Full')]
+    [string] $Edition = 'Online',
     [string] $OutputPath,
     [string] $WebView2Installer,
     [string[]] $PackageSource
@@ -28,8 +28,15 @@ $dotnet = if (Test-Path -LiteralPath $localSdk) {
 }
 [xml]$appMetadata = Get-Content -LiteralPath $project -Raw
 $version = $appMetadata.Project.PropertyGroup.Version
-$Edition = if ($Edition -eq 'Full') { 'Full' } else { 'Lite' }
-$setupLabel = if ($Edition -eq 'Full') { 'Setup' } else { 'Lite' }
+$publisher = $appMetadata.Project.PropertyGroup.Company
+if ($publisher -cne 'CloudCoreSoft' -or $appMetadata.Project.PropertyGroup.Authors -cne $publisher) {
+    throw 'Application Company and Authors must both match the CloudCoreSoft publisher.'
+}
+switch ($Edition) {
+    'Online' { $Edition = 'Online'; $setupLabel = 'Setup' }
+    'Lite' { $Edition = 'Lite'; $setupLabel = 'Lite' }
+    'Full' { $Edition = 'Full'; $setupLabel = 'Full-Offline' }
+}
 $setupName = "CloudCore-PDF-Studio-$setupLabel-$version-win-x64.exe"
 $msiName = "CloudCore-PDF-Studio-$version-win-x64.msi"
 
@@ -72,6 +79,30 @@ function Get-BuiltFile([string]$Directory, [string]$Name) {
         throw "Expected exactly one $Name in $Directory."
     }
     return $files[0].FullName
+}
+
+function Assert-PackagedPublisher([string]$Application, [string]$Msi, [string]$Setup) {
+    foreach ($path in $Application, $Setup) {
+        if ((Get-Item -LiteralPath $path).VersionInfo.CompanyName -cne $publisher) {
+            throw "Executable publisher must be $publisher in $path"
+        }
+    }
+
+    $installer = New-Object -ComObject WindowsInstaller.Installer
+    $database = $installer.GetType().InvokeMember('OpenDatabase', 'InvokeMethod', $null, $installer, @($Msi, 0))
+    $query = "SELECT Value FROM Property WHERE Property = 'Manufacturer'"
+    $view = $database.GetType().InvokeMember('OpenView', 'InvokeMethod', $null, $database, @($query))
+    try {
+        $null = $view.GetType().InvokeMember('Execute', 'InvokeMethod', $null, $view, $null)
+        $record = $view.GetType().InvokeMember('Fetch', 'InvokeMethod', $null, $view, $null)
+        if (-not $record -or $record.GetType().InvokeMember('StringData', 'GetProperty', $null, $record, 1) -cne $publisher) {
+            throw "MSI Manufacturer must be $publisher in $Msi"
+        }
+    }
+    finally {
+        $null = $view.GetType().InvokeMember('Close', 'InvokeMethod', $null, $view, $null)
+    }
+    Write-Output "Verified publisher metadata for the app, MSI, and setup: $publisher"
 }
 
 function Assert-MicrosoftRuntime([string]$Path) {
@@ -131,7 +162,8 @@ try {
         '-p:DebugType=None', '-p:DebugSymbols=false') + $appOptions)
 
     $msiProject = Join-Path $PSScriptRoot 'Packaging\CloudCorePdfStudio.Installer.wixproj'
-    $msiOptions = @("-p:ReleaseVersion=$version", "-p:AppPayloadDirectory=$publish", "-p:IntermediateOutputPath=$stage/msi-obj/")
+    $msiOptions = @("-p:ReleaseVersion=$version", "-p:SetupEdition=$Edition",
+        "-p:AppPayloadDirectory=$publish", "-p:IntermediateOutputPath=$stage/msi-obj/")
     Invoke-DotNet (@('restore', $msiProject) + $restoreOptions + $msiOptions)
     Invoke-DotNet (@('build', $msiProject, '-c', $Configuration, '--no-restore', '-o', $msiOutput) + $msiOptions)
     $msiPath = Get-BuiltFile $msiOutput $msiName
@@ -148,6 +180,7 @@ finally {
 }
 
 $releaseSetup = Join-Path $artifacts $setupName
+Assert-PackagedPublisher (Join-Path $publish 'CloudCorePdfStudio.exe') $msiPath $setupPath
 Copy-Item -LiteralPath $setupPath -Destination $releaseSetup -Force
 if ($OutputPath) {
     $output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputPath)
