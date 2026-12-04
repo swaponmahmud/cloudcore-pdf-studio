@@ -15,6 +15,8 @@ const requiredFiles = [
   'vendor/pdf-lib.esm.js',
   'vendor/cmaps/LICENSE',
   'vendor/standard_fonts/LiberationSans-Regular.ttf',
+  'vendor/wasm/jbig2.wasm',
+  'vendor/wasm/jbig2_nowasm_fallback.js',
   'vendor/wasm/openjpeg.wasm',
   'fonts/NotoSansBengali-Variable.ttf',
   'fonts/OFL.txt',

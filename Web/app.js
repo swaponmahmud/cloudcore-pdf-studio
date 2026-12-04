@@ -2,10 +2,8 @@ import * as pdfjsLib from "./vendor/pdf.min.mjs";
 import { PDFDocument, rgb } from "./vendor/pdf-lib.esm.js";
 import { ContinuousReader } from "./reader.js";
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-  "./vendor/pdf.worker.min.mjs",
-  import.meta.url,
-).href;
+const pdfAssets = new URL("./vendor/", import.meta.url);
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("pdf.worker.min.mjs", pdfAssets).href;
 
 const $ = (id) => document.getElementById(id);
 const clamp = (value, minimum, maximum) =>
@@ -341,12 +339,13 @@ async function loadPdfBytes(bytes, name) {
   await runBusy("Opening PDF…", async () => {
     state.renderToken += 1;
     state.thumbnailToken += 1;
+    // PDF.js can fetch these files from its worker, whose base URL differs from the page's.
     const loadingTask = pdfjsLib.getDocument({
       data: bytes.slice(),
-      cMapUrl: "./vendor/cmaps/",
+      cMapUrl: new URL("cmaps/", pdfAssets).href,
       cMapPacked: true,
-      standardFontDataUrl: "./vendor/standard_fonts/",
-      wasmUrl: "./vendor/wasm/",
+      standardFontDataUrl: new URL("standard_fonts/", pdfAssets).href,
+      wasmUrl: new URL("wasm/", pdfAssets).href,
     });
     loadingTask.onPassword = (updatePassword, reason) => {
       const password = globalThis.prompt(

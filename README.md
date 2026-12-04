@@ -47,7 +47,7 @@ The repository includes the web assets needed to build and run. To refresh the P
 
 ## Windows installer
 
-Close CloudCore PDF Studio before upgrading. Run `CloudCore-PDF-Studio-Setup-1.4.0-win-x64.exe` with administrator approval. The primary setup checks for a compatible x64 Microsoft .NET Desktop Runtime 10 and Microsoft Edge WebView2 Runtime. It downloads missing prerequisites from Microsoft and verifies each package before running it. The Lite installer uses runtimes already installed on the PC. After setup, open **CloudCore PDF Studio** from Start. Remove it from **Settings → Apps → Installed apps**.
+Close CloudCore PDF Studio before upgrading. Run `CloudCore-PDF-Studio-Setup-1.4.1-win-x64.exe` with administrator approval. The primary setup checks for a compatible x64 Microsoft .NET Desktop Runtime 10 and Microsoft Edge WebView2 Runtime. It downloads missing prerequisites from Microsoft and verifies each package before running it. The Lite installer uses runtimes already installed on the PC. After setup, open **CloudCore PDF Studio** from Start. Remove it from **Settings → Apps → Installed apps**.
 
 On the setup completion screen, choose **PDF Default**. In Windows **Default apps**, choose **CloudCore PDF Studio** for `.pdf` and confirm. Windows applies this selection to your account. PDF files then use the Studio file icon in Explorer and open in Reader Mode when double-clicked. You can also open the same settings page later using **Set as Default** in the app.
 
