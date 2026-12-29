@@ -387,7 +387,7 @@ async function loadPdfBytes(bytes, name) {
     await reader.open(pdf, state.zoom);
     reader.show(1, state.zoom, state.rotation, state.searchQuery);
     updateNavigation();
-    if (previousPdf) void previousPdf.destroy().catch(console.warn);
+    if (previousPdf) void previousPdf.loadingTask.destroy().catch(console.warn);
     void renderThumbnails();
     setStatus(
       `Opened ${name} · ${pageCountLabel(pdf.numPages)}${

@@ -1833,6 +1833,10 @@ body[data-mode="reader"] .text-hit-layer * {
   gap: 12px;
 }
 
+.pdf-printer-options .field > span:first-child {
+  font-size: 12px;
+}
+
 .pdf-printer-options select {
   width: 100%;
   min-height: 34px;
