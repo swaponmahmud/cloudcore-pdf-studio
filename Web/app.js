@@ -16,6 +16,8 @@ const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme
 const MIN_ZOOM = 0.4;
 const MAX_ZOOM = 3;
 const ZOOM_STEP = 0.15;
+const STUDIO_RELEASE_TAG_URL = "https://github.com/swaponmahmud/cloudcore-pdf-studio/releases/tag/v";
+const RELEASE_VERSION = /^[0-9]+\.[0-9]+\.[0-9]+$/;
 
 const DEFAULT_PROFILE = Object.freeze({
   name: "CloudCoreSoft",
@@ -2165,8 +2167,40 @@ function updatePdfPrinterControls() {
   $("pdfPrinterClose").disabled = pdfPrinterRequest === "test";
 }
 
+function setUpdateStatus(message, tone = "") {
+  const status = $("aboutUpdateStatus");
+  status.textContent = message;
+  status.dataset.tone = tone;
+}
+
+function showUpdateCheckResult(message) {
+  const button = $("aboutCheckForUpdates");
+  if (!button.disabled) return;
+  button.disabled = false;
+
+  const { currentVersion, latestVersion, releaseUrl } = message;
+  if (message.status === "current" && RELEASE_VERSION.test(currentVersion)) {
+    setUpdateStatus(`You’re up to date. Version ${currentVersion} is installed.`);
+    return;
+  }
+  if (message.status === "available" && RELEASE_VERSION.test(currentVersion) &&
+      RELEASE_VERSION.test(latestVersion) && releaseUrl === STUDIO_RELEASE_TAG_URL + latestVersion) {
+    setUpdateStatus(`Version ${latestVersion} is available. You have version ${currentVersion}.`);
+    const release = $("aboutUpdateRelease");
+    release.href = releaseUrl;
+    release.hidden = false;
+    return;
+  }
+  const error = message.status === "error" && typeof message.error === "string" && message.error;
+  setUpdateStatus(error || "Could not check for updates. Try again.", "error");
+}
+
 function handleNativeMessage(event) {
   const message = typeof event.data === "string" ? safeJson(event.data) : event.data;
+  if (message?.type === "updateCheckResult") {
+    showUpdateCheckResult(message);
+    return;
+  }
   if (message?.type === "openPdf") {
     void openStartupPdf(message);
     return;
@@ -2273,7 +2307,10 @@ function wireUi() {
   const desktop = globalThis.chrome?.webview;
   $("defaultPdfAppBtn").hidden = !desktop?.postMessage;
   bind("defaultPdfAppBtn", "click", () => desktop?.postMessage({ type: "openDefaultApps" }));
-  if (desktop?.postMessage) wirePdfPrinter(desktop);
+  if (desktop?.postMessage) {
+    wireUpdateCheck(desktop);
+    wirePdfPrinter(desktop);
+  }
   bind("openBtn", "click", () => $("pdfInput")?.click());
   document.querySelectorAll('[data-action="open-pdf"]').forEach((button) => {
     button.addEventListener("click", () => $("pdfInput")?.click());
@@ -2481,6 +2518,23 @@ function wireUi() {
   globalThis.addEventListener("afterprint", clearPrintJob);
 }
 
+function wireUpdateCheck(desktop) {
+  const button = $("aboutCheckForUpdates");
+  const release = $("aboutUpdateRelease");
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    button.disabled = true;
+    release.hidden = true;
+    release.removeAttribute("href");
+    setUpdateStatus("Checking for updates…");
+    try {
+      desktop.postMessage({ type: "checkForUpdates" });
+    } catch {
+      showUpdateCheckResult({ status: "error" });
+    }
+  });
+}
+
 function wirePdfPrinter(desktop) {
   const modal = $("pdfPrinterModal");
   const refresh = () => {
@@ -2521,7 +2575,7 @@ function wirePdfPrinter(desktop) {
 }
 
 function handleKeyboard(event) {
-  if ($("pdfPrinterModal").open || $("confirmModal").open) return;
+  if ($("aboutModal").open || $("pdfPrinterModal").open || $("confirmModal").open) return;
   const target = event.target;
   const editing = target?.matches?.("input, textarea, [contenteditable=true]");
   if (event.ctrlKey || event.metaKey) {

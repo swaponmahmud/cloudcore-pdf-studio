@@ -61,6 +61,10 @@ When upgrading a PC with the standalone CloudCore PDF Printer, Studio Setup can 
 
 On the setup completion screen, choose **PDF Default**. In Windows **Default apps**, choose **CloudCore PDF Studio** for `.pdf` and confirm. Windows applies this selection to your account. PDF files then use the Studio file icon in Explorer and open in Reader Mode when double-clicked. You can also open the same settings page later using **Set as Default** in the app.
 
+## Check for updates
+
+Choose **About → Check for Updates**. Studio checks the latest stable GitHub release and compares it with your installed version. If an update is available, choose **View Release** to open its GitHub page. Download the primary Windows x64 Setup, close Studio, and run it to upgrade.
+
 ## Build the installer
 
 ```powershell
@@ -71,7 +75,7 @@ The primary online Setup EXE is written to `artifacts\cloudcore-pdf-studio`. The
 
 ## Privacy
 
-PDF rendering and editing happen locally inside the desktop app. Documents are not uploaded to CloudCoreSoft. Company profile and signature preferences are stored in the app's local WebView2 profile for the current Windows user.
+PDF rendering and editing happen locally inside the desktop app. Documents are not uploaded to CloudCoreSoft. Company profile and signature preferences are stored in the app's local WebView2 profile for the current Windows user. Checking for updates sends a request for public release information to GitHub. The version comparison happens on your PC.
 
 ## Included open-source components
 

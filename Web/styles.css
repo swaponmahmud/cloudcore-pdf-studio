@@ -1885,6 +1885,14 @@ body[data-mode="reader"] .text-hit-layer * {
   text-underline-offset: 2px;
 }
 
+.about-content .about-update-status:not(:empty) {
+  margin-top: 12px;
+}
+
+.about-content .about-update-status[data-tone="error"] {
+  color: #9a302b;
+}
+
 .about-footer {
   justify-content: flex-end;
 }

@@ -41,7 +41,8 @@ const requiredIds = [
   'pdfPrinterBtn', 'pdfPrinterModal', 'pdfPrinterStatus', 'pdfPrinterRefresh', 'pdfPrinterPreferences',
   'pdfPrinterOptions', 'pdfPrinterPaper', 'pdfPrinterOrientation', 'pdfPrinterOpenAfterSaving', 'pdfPrinterClose',
   'pdfPrinterSaveTest',
-  'signatureModal', 'companyModal', 'aboutBtn', 'aboutModal', 'aboutPublisher'
+  'signatureModal', 'companyModal', 'aboutBtn', 'aboutModal', 'aboutPublisher',
+  'aboutCheckForUpdates', 'aboutUpdateStatus', 'aboutUpdateRelease'
 ];
 
 if (!/<html\s+lang="en">/.test(html) || !/<body\s+data-mode="reader">/.test(html)) {
@@ -99,6 +100,12 @@ const aboutPublisher = aboutMarkup?.match(/<p\s+id="aboutPublisher">\s*([^<]+?)\
 if (aboutPublisher !== 'Publisher: ' + studioPublisher ||
     !/<a\b[^>]*\bhref="https:\/\/cloudcoresoft\.com\/"/.test(aboutMarkup ?? '')) {
   throw new Error('The About dialog must visibly identify CloudCoreSoft as publisher and link to its website.');
+}
+
+if (!/<button\b[^>]*\bid="aboutCheckForUpdates"[^>]*>Check for Updates<\/button>/.test(aboutMarkup ?? '') ||
+    !/\bid="aboutUpdateStatus"[^>]*\brole="status"/.test(aboutMarkup ?? '') ||
+    !/<a\b[^>]*\bid="aboutUpdateRelease"[^>]*\bdata-external\b/.test(aboutMarkup ?? '')) {
+  throw new Error('The About dialog is missing accessible update check controls.');
 }
 
 console.log('CloudCore PDF Studio web assets verified.');

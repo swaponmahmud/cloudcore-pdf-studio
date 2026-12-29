@@ -163,6 +163,9 @@ public partial class MainWindow : Window
                 case "printPdf":
                     ShowPdfPrintPreview();
                     break;
+                case "checkForUpdates":
+                    await CheckForUpdatesAsync();
+                    break;
                 case "pdfPrinterStatus":
                     await ReportPdfPrinterStatusAsync(openPreferences: false);
                     break;
