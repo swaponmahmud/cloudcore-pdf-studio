@@ -117,6 +117,9 @@ public partial class MainWindow : Window
 
         core.WebMessageReceived += Core_WebMessageReceived;
         core.WebResourceRequested += Core_WebResourceRequested;
+        core.AddWebResourceRequestedFilter(
+            $"{StartupPdfScheme}://startup/*", CoreWebView2WebResourceContext.Fetch,
+            CoreWebView2WebResourceRequestSourceKinds.Document);
         core.NewWindowRequested += Core_NewWindowRequested;
         core.NavigationStarting += Core_NavigationStarting;
         core.NavigationCompleted += Core_NavigationCompleted;
@@ -224,8 +227,6 @@ public partial class MainWindow : Window
             }
 
             string url = $"{StartupPdfScheme}://startup/{Guid.NewGuid():N}";
-            EditorWebView.CoreWebView2.AddWebResourceRequestedFilter(
-                url, CoreWebView2WebResourceContext.Fetch, CoreWebView2WebResourceRequestSourceKinds.Document);
             _offeredPdfUrl = url;
             PostMessage(new { type = "openPdf", name = Path.GetFileName(path), url });
         }
@@ -259,16 +260,10 @@ public partial class MainWindow : Window
 
     private void CloseOfferedPdf()
     {
-        string? url = _offeredPdfUrl;
         _offeredPdfUrl = null;
         _offeredPdfRequested = false;
         _offeredPdfStream?.Dispose();
         _offeredPdfStream = null;
-        if (url is not null)
-        {
-            EditorWebView.CoreWebView2?.RemoveWebResourceRequestedFilter(
-                url, CoreWebView2WebResourceContext.Fetch, CoreWebView2WebResourceRequestSourceKinds.Document);
-        }
     }
 
     protected override void OnClosed(EventArgs e)
