@@ -64,6 +64,11 @@
         <span>Set as Default</span>
       </button>
 
+      <button id="pdfPrinterBtn" class="button button--pdf-printer" type="button" aria-label="PDF Printer" aria-haspopup="dialog" aria-controls="pdfPrinterModal" title="PDF Printer" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3.75h10V8M6 17H4.75A1.75 1.75 0 0 1 3 15.25v-5.5A1.75 1.75 0 0 1 4.75 8h14.5A1.75 1.75 0 0 1 21 9.75v5.5A1.75 1.75 0 0 1 19.25 17H18M7 14h10v6.25H7zM9.5 17h5"/></svg>
+        <span>PDF Printer</span>
+      </button>
+
       <button id="aboutBtn" class="button button--about" type="button" aria-haspopup="dialog" aria-controls="aboutModal">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
         <span>About</span>
@@ -361,6 +366,50 @@
       </div>
       <footer class="modal-footer about-footer">
         <button class="button" type="submit" autofocus>Close</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="pdfPrinterModal" class="modal modal--pdf-printer" aria-labelledby="pdfPrinterTitle">
+    <form method="dialog" class="modal-card">
+      <header class="modal-header">
+        <h2 id="pdfPrinterTitle">CloudCore PDF Printer</h2>
+      </header>
+      <div class="pdf-printer-content">
+        <p>To save a document or webpage as a PDF, press <kbd>Ctrl+P</kbd> in its app and choose <strong>CloudCore PDF Printer</strong>. Windows will ask where to save the file.</p>
+        <div class="pdf-printer-actions">
+          <button id="pdfPrinterRefresh" class="button" type="button">Refresh status</button>
+          <button id="pdfPrinterPreferences" class="button" type="button" disabled>Print preferences</button>
+        </div>
+        <p id="pdfPrinterStatus" class="pdf-printer-status" role="status"></p>
+        <fieldset id="pdfPrinterOptions" disabled>
+          <legend>Test PDF</legend>
+          <div class="pdf-printer-options">
+            <label class="field" for="pdfPrinterPaper">
+              <span>Page size</span>
+              <select id="pdfPrinterPaper">
+                <option value="A4">A4</option>
+                <option value="Letter">Letter</option>
+              </select>
+            </label>
+            <label class="field" for="pdfPrinterOrientation">
+              <span>Orientation</span>
+              <select id="pdfPrinterOrientation">
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
+              </select>
+            </label>
+          </div>
+          <label class="pdf-printer-open">
+            <input id="pdfPrinterOpenAfterSaving" type="checkbox" checked>
+            Open in PDF Studio after saving
+          </label>
+        </fieldset>
+      </div>
+      <footer class="modal-footer">
+        <div class="modal-footer-spacer"></div>
+        <button id="pdfPrinterClose" class="button" type="submit">Close</button>
+        <button id="pdfPrinterSaveTest" class="button button--primary" type="button" disabled>Save test PDF</button>
       </footer>
     </form>
   </dialog>

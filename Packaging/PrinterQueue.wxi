@@ -1,0 +1,39 @@
+<Include xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <?define StudioPowerShell = "[System64Folder]WindowsPowerShell\v1.0\powershell.exe" ?>
+  <?define StudioPrinterCommand = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File" ?>
+  <?define ConfigureStudioPrinterCondition = "NOT REMOVE AND (NOT Installed OR REINSTALL)" ?>
+  <?define RemoveStudioPrinterCondition = 'REMOVE = "ALL" AND NOT UPGRADINGPRODUCTCODE' ?>
+
+  <SetProperty Id="ConfigureStudioPrinter" Value="&quot;$(var.StudioPowerShell)&quot; $(var.StudioPrinterCommand) &quot;[#StudioPrinterScript]&quot; Configure &quot;[ProductCode]&quot;"
+               Before="ConfigureStudioPrinter" Sequence="execute" Condition="$(var.ConfigureStudioPrinterCondition)" />
+  <SetProperty Id="RollbackConfigureStudioPrinter" Value="&quot;$(var.StudioPowerShell)&quot; $(var.StudioPrinterCommand) &quot;[#StudioPrinterScript]&quot; RollbackConfigure &quot;[ProductCode]&quot;"
+               Before="RollbackConfigureStudioPrinter" Sequence="execute" Condition="$(var.ConfigureStudioPrinterCondition)" />
+  <SetProperty Id="RemoveStudioPrinter" Value="&quot;$(var.StudioPowerShell)&quot; $(var.StudioPrinterCommand) &quot;[#StudioPrinterScript]&quot; Remove &quot;[ProductCode]&quot;"
+               Before="RemoveStudioPrinter" Sequence="execute" Condition='$(var.RemoveStudioPrinterCondition)' />
+  <SetProperty Id="RollbackRemoveStudioPrinter" Value="&quot;$(var.StudioPowerShell)&quot; $(var.StudioPrinterCommand) &quot;[#StudioPrinterScript]&quot; RollbackRemove &quot;[ProductCode]&quot;"
+               Before="RollbackRemoveStudioPrinter" Sequence="execute" Condition='$(var.RemoveStudioPrinterCondition)' />
+  <!-- This commit action also runs after a full removal, when the installed script is gone. -->
+  <SetProperty Id="ClearStudioPrinterJournal"
+               Value="&quot;[System64Folder]reg.exe&quot; delete &quot;HKLM\SOFTWARE\CloudCoreSoft\CloudCorePdfStudio\PrinterSetup\[ProductCode]&quot; /f /reg:64"
+               Before="ClearStudioPrinterJournal" Sequence="execute" Condition='($(var.ConfigureStudioPrinterCondition)) OR ($(var.RemoveStudioPrinterCondition))' />
+
+  <!-- An unavailable Windows spooler does not prevent using Studio to read and edit PDFs. -->
+  <CustomAction Id="ConfigureStudioPrinter" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixQuietExec"
+                Execute="deferred" Impersonate="no" Return="ignore" />
+  <CustomAction Id="RollbackConfigureStudioPrinter" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixQuietExec"
+                Execute="rollback" Impersonate="no" Return="ignore" />
+  <CustomAction Id="RemoveStudioPrinter" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixQuietExec"
+                Execute="deferred" Impersonate="no" Return="ignore" />
+  <CustomAction Id="RollbackRemoveStudioPrinter" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixQuietExec"
+                Execute="rollback" Impersonate="no" Return="ignore" />
+  <CustomAction Id="ClearStudioPrinterJournal" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixQuietExec"
+                Execute="commit" Impersonate="no" Return="ignore" />
+
+  <InstallExecuteSequence>
+    <Custom Action="RollbackConfigureStudioPrinter" Before="ConfigureStudioPrinter" Condition="$(var.ConfigureStudioPrinterCondition)" />
+    <Custom Action="ConfigureStudioPrinter" After="InstallFiles" Condition="$(var.ConfigureStudioPrinterCondition)" />
+    <Custom Action="RollbackRemoveStudioPrinter" Before="RemoveStudioPrinter" Condition='$(var.RemoveStudioPrinterCondition)' />
+    <Custom Action="RemoveStudioPrinter" Before="RemoveFiles" Condition='$(var.RemoveStudioPrinterCondition)' />
+    <Custom Action="ClearStudioPrinterJournal" Before="InstallFinalize" Condition='($(var.ConfigureStudioPrinterCondition)) OR ($(var.RemoveStudioPrinterCondition))' />
+  </InstallExecuteSequence>
+</Include>

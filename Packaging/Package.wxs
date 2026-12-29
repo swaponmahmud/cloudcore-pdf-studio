@@ -33,13 +33,20 @@
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="CloudCoreSoftFolder" Name="CloudCoreSoft">
         <Directory Id="INSTALLFOLDER" Name="CloudCore PDF Studio" />
+        <Directory Id="studioPrinterInstallerFolder" Name="CloudCore PDF Studio Printer Support">
+          <Component Id="StudioPrinterSupport" Guid="*" Bitness="always64">
+            <File Id="StudioPrinterScript" Name="PrinterQueue.ps1" Source="PrinterQueue.ps1" KeyPath="yes" />
+          </Component>
+        </Directory>
       </Directory>
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder" />
 
     <Feature Id="MainFeature" Title="CloudCore PDF Studio" Level="1">
       <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StudioPrinterSupport" />
     </Feature>
+    <?include PrinterQueue.wxi?>
   </Package>
 
   <Fragment>

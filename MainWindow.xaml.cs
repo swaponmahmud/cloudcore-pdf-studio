@@ -14,12 +14,13 @@ public partial class MainWindow : Window
     private const string StartupPdfScheme = "cloudcore-pdf";
     private const long MaximumPdfBytes = 512L * 1024L * 1024L;
     private readonly string? _startupPdfArgument;
-    private FileStream? _startupPdfStream;
-    private string? _startupPdfUrl;
+    private FileStream? _offeredPdfStream;
+    private string? _offeredPdfUrl;
     private bool _startupPdfOffered;
-    private bool _startupPdfRequested;
+    private bool _offeredPdfRequested;
     private bool _coreEventsAttached;
     private bool _initializing;
+    private bool _closed;
 
     public MainWindow(string? startupPdfArgument)
     {
@@ -145,7 +146,10 @@ public partial class MainWindow : Window
                     OfferStartupPdf();
                     break;
                 case "startupPdfConsumed":
-                    CloseStartupPdf();
+                    if (TryGetString(root, "url", out string? consumedUrl) && consumedUrl == _offeredPdfUrl)
+                    {
+                        CloseOfferedPdf();
+                    }
                     break;
                 case "openDefaultApps":
                     OpenDefaultAppsSettings();
@@ -155,6 +159,15 @@ public partial class MainWindow : Window
                     break;
                 case "printPdf":
                     ShowPdfPrintPreview();
+                    break;
+                case "pdfPrinterStatus":
+                    await ReportPdfPrinterStatusAsync(openPreferences: false);
+                    break;
+                case "pdfPrinterPreferences":
+                    await ReportPdfPrinterStatusAsync(openPreferences: true);
+                    break;
+                case "pdfPrinterTest":
+                    await SavePrinterTestAsync(root);
                     break;
                 case "openExternal":
                     if (TryGetString(root, "url", out string? url))
@@ -184,63 +197,84 @@ public partial class MainWindow : Window
         }
 
         _startupPdfOffered = true;
+        OfferPdf(_startupPdfArgument);
+    }
+
+    private void OfferPdf(string fileName)
+    {
+        if (_offeredPdfUrl is not null)
+        {
+            PostMessage(new { type = "nativeOpenError", error = "Another PDF is still opening. Use Open PDF to try again." });
+            return;
+        }
+
         try
         {
-            string path = Path.GetFullPath(_startupPdfArgument);
+            string path = Path.GetFullPath(fileName);
             if (!Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
             {
                 throw new InvalidDataException("Choose a file with the .pdf extension.");
             }
 
-            _startupPdfStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete,
+            _offeredPdfStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete,
                 bufferSize: 64 * 1024, FileOptions.SequentialScan);
-            if (_startupPdfStream.Length > MaximumPdfBytes)
+            if (_offeredPdfStream.Length > MaximumPdfBytes)
             {
                 throw new InvalidDataException("This file is larger than the 512 MB limit for opening from Windows.");
             }
 
-            _startupPdfUrl = $"{StartupPdfScheme}://startup/{Guid.NewGuid():N}";
+            string url = $"{StartupPdfScheme}://startup/{Guid.NewGuid():N}";
             EditorWebView.CoreWebView2.AddWebResourceRequestedFilter(
-                _startupPdfUrl, CoreWebView2WebResourceContext.Fetch, CoreWebView2WebResourceRequestSourceKinds.Document);
-            PostMessage(new { type = "openPdf", name = Path.GetFileName(path), url = _startupPdfUrl });
+                url, CoreWebView2WebResourceContext.Fetch, CoreWebView2WebResourceRequestSourceKinds.Document);
+            _offeredPdfUrl = url;
+            PostMessage(new { type = "openPdf", name = Path.GetFileName(path), url });
         }
         catch (Exception ex)
         {
-            CloseStartupPdf();
+            CloseOfferedPdf();
             PostMessage(new { type = "nativeOpenError", error = $"Could not open the PDF. {ex.Message}" });
         }
     }
 
     private void Core_WebResourceRequested(object? sender, CoreWebView2WebResourceRequestedEventArgs e)
     {
-        if (!e.Request.Uri.Equals(_startupPdfUrl, StringComparison.Ordinal))
+        if (!e.Request.Uri.Equals(_offeredPdfUrl, StringComparison.Ordinal))
         {
             return;
         }
 
         CoreWebView2Environment environment = EditorWebView.CoreWebView2.Environment;
         const string corsHeaders = "Access-Control-Allow-Origin: " + AppOrigin + "\r\nCache-Control: no-store";
-        if (_startupPdfRequested || _startupPdfStream is null || e.Request.Method != "GET" ||
+        if (_offeredPdfRequested || _offeredPdfStream is null || e.Request.Method != "GET" ||
             !e.Request.Headers.Contains("Origin") || e.Request.Headers.GetHeader("Origin") != AppOrigin)
         {
             e.Response = environment.CreateWebResourceResponse(null, 404, "Not Found", corsHeaders);
             return;
         }
 
-        _startupPdfRequested = true;
-        e.Response = environment.CreateWebResourceResponse(_startupPdfStream, 200, "OK",
-            $"{corsHeaders}\r\nContent-Type: application/pdf\r\nContent-Length: {_startupPdfStream.Length}");
+        _offeredPdfRequested = true;
+        e.Response = environment.CreateWebResourceResponse(_offeredPdfStream, 200, "OK",
+            $"{corsHeaders}\r\nContent-Type: application/pdf\r\nContent-Length: {_offeredPdfStream.Length}");
     }
 
-    private void CloseStartupPdf()
+    private void CloseOfferedPdf()
     {
-        _startupPdfStream?.Dispose();
-        _startupPdfStream = null;
+        string? url = _offeredPdfUrl;
+        _offeredPdfUrl = null;
+        _offeredPdfRequested = false;
+        _offeredPdfStream?.Dispose();
+        _offeredPdfStream = null;
+        if (url is not null)
+        {
+            EditorWebView.CoreWebView2?.RemoveWebResourceRequestedFilter(
+                url, CoreWebView2WebResourceContext.Fetch, CoreWebView2WebResourceRequestSourceKinds.Document);
+        }
     }
 
     protected override void OnClosed(EventArgs e)
     {
-        CloseStartupPdf();
+        _closed = true;
+        _offeredPdfStream?.Dispose();
         base.OnClosed(e);
     }
 
@@ -410,7 +444,7 @@ public partial class MainWindow : Window
 
     private void PostMessage(object payload)
     {
-        if (EditorWebView.CoreWebView2 is null)
+        if (_closed || EditorWebView.CoreWebView2 is null)
         {
             return;
         }

@@ -432,7 +432,8 @@ body[data-mode="reader"] [data-edit-only] {
   color: #9aa5b7;
 }
 
-.button--about {
+.button--about,
+.button--pdf-printer {
   flex: 0 0 auto;
   gap: 6px;
   min-height: 36px;
@@ -1780,6 +1781,75 @@ body[data-mode="reader"] .text-hit-layer * {
   width: min(410px, calc(100vw - 32px));
 }
 
+.modal--pdf-printer {
+  width: min(516px, calc(100vw - 32px));
+}
+
+.pdf-printer-content {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pdf-printer-content p {
+  margin: 0;
+}
+
+.pdf-printer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pdf-printer-status {
+  overflow-wrap: anywhere;
+}
+
+.pdf-printer-status[data-tone="error"] {
+  color: #9a302b;
+}
+
+.pdf-printer-content fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.pdf-printer-content legend {
+  padding: 0 5px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.pdf-printer-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pdf-printer-options select {
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 8px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+}
+
+.pdf-printer-open {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+}
+
 .about-content {
   display: flex;
   align-items: flex-start;
@@ -2161,6 +2231,15 @@ body[data-mode="reader"] .text-hit-layer * {
 }
 
 @media (max-width: 1240px) {
+  .button--pdf-printer {
+    width: 38px;
+    padding: 0;
+  }
+
+  .button--pdf-printer span {
+    display: none;
+  }
+
   .main-layout {
     grid-template-columns: 224px minmax(410px, 1fr) 258px;
   }

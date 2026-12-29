@@ -38,6 +38,9 @@ const styles = await readFile(join(web, 'styles.css'), 'utf8');
 const requiredIds = [
   'openBtn', 'saveBtn', 'printBtn', 'editModeButton', 'editModeLabel', 'thumbnailList', 'workspace',
   'readerPages', 'defaultPdfAppBtn', 'pdfCanvas', 'overlayLayer', 'textHitLayer', 'propertiesPanel',
+  'pdfPrinterBtn', 'pdfPrinterModal', 'pdfPrinterStatus', 'pdfPrinterRefresh', 'pdfPrinterPreferences',
+  'pdfPrinterOptions', 'pdfPrinterPaper', 'pdfPrinterOrientation', 'pdfPrinterOpenAfterSaving', 'pdfPrinterClose',
+  'pdfPrinterSaveTest',
   'signatureModal', 'companyModal', 'aboutBtn', 'aboutModal', 'aboutPublisher'
 ];
 

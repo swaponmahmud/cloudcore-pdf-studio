@@ -181,6 +181,7 @@ finally {
 
 $releaseSetup = Join-Path $artifacts $setupName
 Assert-PackagedPublisher (Join-Path $publish 'CloudCorePdfStudio.exe') $msiPath $setupPath
+& (Join-Path $PSScriptRoot 'Packaging\Verify-PrinterPackage.ps1') -MsiPath $msiPath
 Copy-Item -LiteralPath $setupPath -Destination $releaseSetup -Force
 if ($OutputPath) {
     $output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputPath)

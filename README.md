@@ -6,6 +6,14 @@ CloudCore PDF Studio is a local-first Windows PDF reader and visual editor from 
 
 The English interface opens each PDF in Reader Mode. Use **Open PDF** to choose a file, or drop it into the window. Scroll the main view to read all pages in order. The page indicator follows your position, and clicking a thumbnail jumps to that page. Hold **Ctrl** and scroll over the document to zoom. Use **Print** or **Ctrl+P** to preview and print the full document.
 
+## Create PDFs from other Windows apps
+
+PDF Studio Setup adds **CloudCore PDF Printer** to Windows. In Word, Excel, a browser, or another Windows app, press **Ctrl+P**, select **CloudCore PDF Printer**, and choose where to save the PDF in the Windows dialog.
+
+In Studio, open **PDF Printer** to check the queue, open Windows printing preferences, or save a test PDF on A4 or Letter in portrait or landscape. Choose **Open after saving** to open the test PDF in Studio. Use **Open PDF** to open files saved by other apps.
+
+The printer uses the Windows Print Spooler and Microsoft's inbox Print to PDF driver. If printer status shows unavailable, check the spooler and Microsoft Print to PDF feature, then run Setup to repair the installation. A restart may be required if Windows enables the feature.
+
 To copy PDF text, drag across it in Reader Mode and press **Ctrl+C**. This supports Bangla and English when the PDF includes extractable text. Image-only pages need OCR before their text can be selected.
 
 Choose **Edit Mode** in the top bar to edit the current page. **Reader Mode** returns to continuous scrolling on that page and keeps your edits visible. **Save a Copy** exports the edited PDF.
@@ -47,7 +55,9 @@ The repository includes the web assets needed to build and run. To refresh the P
 
 ## Windows installer
 
-Close CloudCore PDF Studio before upgrading. Run `CloudCore-PDF-Studio-Setup-1.4.1-win-x64.exe` with administrator approval. The primary setup checks for a compatible x64 Microsoft .NET Desktop Runtime 10 and Microsoft Edge WebView2 Runtime. It downloads missing prerequisites from Microsoft and verifies each package before running it. The Lite installer uses runtimes already installed on the PC. After setup, open **CloudCore PDF Studio** from Start. Remove it from **Settings → Apps → Installed apps**.
+Close CloudCore PDF Studio before upgrading. Run `CloudCore-PDF-Studio-Setup-1.5.0-win-x64.exe` with administrator approval. The primary setup checks for a compatible x64 Microsoft .NET Desktop Runtime 10 and Microsoft Edge WebView2 Runtime. It downloads missing prerequisites from Microsoft and verifies each package before running it. The Lite installer uses runtimes already installed on the PC. After setup, open **CloudCore PDF Studio** from Start. Remove it from **Settings → Apps → Installed apps**.
+
+When upgrading a PC with the standalone CloudCore PDF Printer, Studio Setup can take over its compatible printer queue. Once **PDF Printer** in Studio shows it is ready, you can remove the standalone app through Windows Settings.
 
 On the setup completion screen, choose **PDF Default**. In Windows **Default apps**, choose **CloudCore PDF Studio** for `.pdf` and confirm. Windows applies this selection to your account. PDF files then use the Studio file icon in Explorer and open in Reader Mode when double-clicked. You can also open the same settings page later using **Set as Default** in the app.
 

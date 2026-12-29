@@ -72,6 +72,8 @@ let signatureLastPoint = null;
 let pendingProfileLogo = "";
 let pendingProfileSignature = "";
 let printJob = null;
+let pdfPrinterReady = false;
+let pdfPrinterRequest = null;
 let cancelRegionGesture = null;
 let reader;
 let searchRevision = 0;
@@ -323,16 +325,17 @@ async function fileToDataUrl(file) {
 
 async function loadPdfFile(file) {
   if (!file || state.busy || printJob) return;
-  if (state.dirty) {
-    const proceed = await confirmAction(
-      "Unsaved changes",
-      "Opening another PDF will discard your unsaved changes.",
-      "Open new PDF",
-    );
-    if (!proceed) return;
-  }
+  if (!(await confirmPdfReplacement())) return;
   const bytes = new Uint8Array(await file.arrayBuffer());
   await loadPdfBytes(bytes, file.name || "document.pdf");
+}
+
+function confirmPdfReplacement() {
+  return !state.dirty || confirmAction(
+    "Unsaved changes",
+    "Opening another PDF will discard your unsaved changes.",
+    "Open new PDF",
+  );
 }
 
 async function loadPdfBytes(bytes, name) {
@@ -2146,6 +2149,22 @@ function openExternal(url) {
   }
 }
 
+function setPdfPrinterStatus(message, tone = "") {
+  const status = $("pdfPrinterStatus");
+  status.textContent = message;
+  status.dataset.tone = tone;
+}
+
+function updatePdfPrinterControls() {
+  const waiting = pdfPrinterRequest !== null;
+  const unavailable = waiting || !pdfPrinterReady;
+  $("pdfPrinterRefresh").disabled = waiting;
+  $("pdfPrinterPreferences").disabled = unavailable;
+  $("pdfPrinterSaveTest").disabled = unavailable;
+  $("pdfPrinterOptions").disabled = unavailable;
+  $("pdfPrinterClose").disabled = pdfPrinterRequest === "test";
+}
+
 function handleNativeMessage(event) {
   const message = typeof event.data === "string" ? safeJson(event.data) : event.data;
   if (message?.type === "openPdf") {
@@ -2161,6 +2180,28 @@ function handleNativeMessage(event) {
     setStatus(message.error || "Could not open the print dialog.", "error");
     return;
   }
+  if (message?.type === "pdfPrinterStatusResult") {
+    if (pdfPrinterRequest === "status") pdfPrinterRequest = null;
+    pdfPrinterReady = message.ready === true;
+    updatePdfPrinterControls();
+    const feedback = message.error || (pdfPrinterReady
+      ? "Ready to print."
+      : "Printer unavailable. Run PDF Studio Setup to restore the printer, then refresh.");
+    setPdfPrinterStatus(feedback, message.error || !pdfPrinterReady ? "error" : "");
+    return;
+  }
+  if (message?.type === "pdfPrinterTestResult") {
+    pdfPrinterRequest = null;
+    updatePdfPrinterControls();
+    if (message.success) {
+      setPdfPrinterStatus(message.path ? `Test PDF saved to ${message.path}` : "Test PDF saved.");
+    } else if (message.canceled) {
+      setPdfPrinterStatus("Save canceled.");
+    } else {
+      setPdfPrinterStatus(message.error || "Could not save the test PDF.", "error");
+    }
+    return;
+  }
   if (message?.type !== "nativeSaveResult") return;
   if (message.success) {
     state.dirty = false;
@@ -2173,17 +2214,28 @@ function handleNativeMessage(event) {
 }
 
 async function openStartupPdf({ name, url }) {
-  const bytes = await runBusy("Reading PDF from Windows…", async () => {
-    try {
+  let bytes;
+  try {
+    if (state.busy || printJob) {
+      setStatus("The PDF could not open while another action is running.", "warning");
+      return;
+    }
+    bytes = await runBusy("", async () => {
+      if ($("pdfPrinterModal").open) $("pdfPrinterModal").close();
+      if (!(await confirmPdfReplacement())) {
+        setStatus("Open canceled.");
+        return null;
+      }
+      setStatus("Reading PDF from Windows…", "working");
       const source = new URL(url);
       if (source.protocol !== "cloudcore-pdf:" || source.hostname !== "startup") throw new Error("Invalid PDF source.");
       const response = await fetch(source);
       if (!response.ok) throw new Error(`Could not read ${name}.`);
       return new Uint8Array(await response.arrayBuffer());
-    } finally {
-      globalThis.chrome.webview.postMessage({ type: "startupPdfConsumed" });
-    }
-  });
+    });
+  } finally {
+    globalThis.chrome?.webview?.postMessage({ type: "startupPdfConsumed", url });
+  }
   if (bytes) await loadPdfBytes(bytes, name);
 }
 
@@ -2221,6 +2273,7 @@ function wireUi() {
   const desktop = globalThis.chrome?.webview;
   $("defaultPdfAppBtn").hidden = !desktop?.postMessage;
   bind("defaultPdfAppBtn", "click", () => desktop?.postMessage({ type: "openDefaultApps" }));
+  if (desktop?.postMessage) wirePdfPrinter(desktop);
   bind("openBtn", "click", () => $("pdfInput")?.click());
   document.querySelectorAll('[data-action="open-pdf"]').forEach((button) => {
     button.addEventListener("click", () => $("pdfInput")?.click());
@@ -2428,7 +2481,47 @@ function wireUi() {
   globalThis.addEventListener("afterprint", clearPrintJob);
 }
 
+function wirePdfPrinter(desktop) {
+  const modal = $("pdfPrinterModal");
+  const refresh = () => {
+    if (pdfPrinterRequest) return;
+    pdfPrinterRequest = "status";
+    setPdfPrinterStatus("Checking printer status…");
+    updatePdfPrinterControls();
+    desktop.postMessage({ type: "pdfPrinterStatus" });
+  };
+  $("pdfPrinterBtn").hidden = false;
+  bind("pdfPrinterBtn", "click", () => {
+    modal.showModal();
+    refresh();
+  });
+  bind("pdfPrinterRefresh", "click", refresh);
+  bind("pdfPrinterPreferences", "click", () => {
+    setPdfPrinterStatus("Opening Windows print preferences…");
+    desktop.postMessage({ type: "pdfPrinterPreferences" });
+  });
+  bind("pdfPrinterSaveTest", "click", () => {
+    if (pdfPrinterRequest || !pdfPrinterReady) return;
+    pdfPrinterRequest = "test";
+    setPdfPrinterStatus("Creating test PDF…");
+    updatePdfPrinterControls();
+    desktop.postMessage({
+      type: "pdfPrinterTest",
+      paper: $("pdfPrinterPaper").value,
+      landscape: $("pdfPrinterOrientation").value === "landscape",
+      openAfterSaving: $("pdfPrinterOpenAfterSaving").checked,
+    });
+  });
+  modal.addEventListener("cancel", (event) => {
+    if (pdfPrinterRequest === "test") event.preventDefault();
+  });
+  modal.addEventListener("submit", (event) => {
+    if (pdfPrinterRequest === "test") event.preventDefault();
+  });
+}
+
 function handleKeyboard(event) {
+  if ($("pdfPrinterModal").open || $("confirmModal").open) return;
   const target = event.target;
   const editing = target?.matches?.("input, textarea, [contenteditable=true]");
   if (event.ctrlKey || event.metaKey) {
